@@ -40,6 +40,8 @@ jobs:
               "@capacitor/filesystem": "^8.0.0",
               "@capacitor/haptics": "^8.0.0",
               "@capacitor/share": "^8.0.0",
+              "@capacitor/assets": "^3.0.5",
+              "@fontsource/shantell-sans": "^5.0.0",
               "@capacitor/screen-orientation": "^8.0.0",
               "esbuild": "^0.25.0",
               "fflate": "0.8.2",
@@ -69,8 +71,24 @@ jobs:
             npx esbuild vendor-src/$n.js --bundle --format=esm --minify --outfile=www/vendor/$n.js
           done
 
+      - name: Font dentro l'app
+        run: |
+          mkdir -p www/fonts
+          for w in 400 600 800; do cp node_modules/@fontsource/shantell-sans/files/shantell-sans-latin-$w-normal.woff2 www/fonts/; done
+          printf '%s\n' "@font-face{font-family:'Shantell Sans';font-weight:400;font-display:swap;src:url(shantell-sans-latin-400-normal.woff2) format('woff2')}" "@font-face{font-family:'Shantell Sans';font-weight:600;font-display:swap;src:url(shantell-sans-latin-600-normal.woff2) format('woff2')}" "@font-face{font-family:'Shantell Sans';font-weight:800;font-display:swap;src:url(shantell-sans-latin-800-normal.woff2) format('woff2')}" > www/fonts/fonts.css
+          node -e "const fs=require('fs');let h=fs.readFileSync('www/index.html','utf8');h=h.replace(/<link[^>]*fonts\.googleapis\.com\/css2[^>]*>/,'<link rel=\"stylesheet\" href=\"fonts/fonts.css\">');fs.writeFileSync('www/index.html',h)"
+          grep -c 'fonts/fonts.css' www/index.html
+
       - name: Aggiungi Android
         run: npx cap add android
+
+      - name: Icona e schermata di avvio
+        run: npx capacitor-assets generate --android --iconBackgroundColor '#ff5a4e' --iconBackgroundColorDark '#ff5a4e' --splashBackgroundColor '#232327' --splashBackgroundColorDark '#232327'
+
+      - name: Numero di versione (aggiornamenti sopra la versione vecchia)
+        run: |
+          sed -i "s/versionCode 1$/versionCode ${{ github.run_number }}/; s/versionName \"1.0\"/versionName \"2.${{ github.run_number }}\"/" android/app/build.gradle
+          grep -E "versionCode|versionName" android/app/build.gradle
 
       - name: Schermo intero immersivo e verticale libero
         run: |
@@ -106,21 +124,35 @@ jobs:
           }
           EOF
 
-      - name: Sincronizza e compila
+      - name: Sincronizza e compila (firmato se la chiave è nei segreti)
+        env:
+          KS_B64: ${{ secrets.KEYSTORE_B64 }}
+          KS_PASS: ${{ secrets.KEYSTORE_PASS }}
         run: |
           npx cap sync android
-          cd android
-          chmod +x gradlew
-          ./gradlew assembleDebug --no-daemon
-
-      - name: Rinomina
-        run: cp android/app/build/outputs/apk/debug/app-debug.apk Sfoglia.apk
+          chmod +x android/gradlew
+          if [ -n "$KS_B64" ]; then
+            echo "$KS_B64" | base64 -d > "$RUNNER_TEMP/release.jks"
+            npx cap build android --keystorepath "$RUNNER_TEMP/release.jks" --keystorepass "$KS_PASS" --keystorealias sfoglia --keystorealiaspass "$KS_PASS" --androidreleasetype APK
+            cp "$(find android/app/build/outputs/apk -name '*release*.apk' | grep -v unsigned | head -1)" Sfoglia.apk
+            npx cap build android --keystorepath "$RUNNER_TEMP/release.jks" --keystorepass "$KS_PASS" --keystorealias sfoglia --keystorealiaspass "$KS_PASS" --androidreleasetype AAB
+            cp "$(find android/app/build/outputs/bundle -name '*.aab' | head -1)" Sfoglia.aab
+            echo "Firmato con la chiave AgonyApp"
+          else
+            (cd android && ./gradlew assembleDebug --no-daemon)
+            cp android/app/build/outputs/apk/debug/app-debug.apk Sfoglia.apk
+            echo "ATTENZIONE: firma di prova (aggiungi KEYSTORE_B64 e KEYSTORE_PASS nei segreti)"
+          fi
+          ls -la Sfoglia.*
 
       - name: Pubblica l'APK negli artifact
         uses: actions/upload-artifact@v4
         with:
           name: Sfoglia-APK
-          path: Sfoglia.apk
+          path: |
+            Sfoglia.apk
+            Sfoglia.aab
+          if-no-files-found: warn
 
       - name: Pubblica l'APK come Release (link diretto)
         uses: softprops/action-gh-release@v2
@@ -128,5 +160,8 @@ jobs:
           tag_name: v1.${{ github.run_number }}
           name: Sfoglia 1.${{ github.run_number }}
           body: Scarica Sfoglia.apk e installalo sul telefono Android.
-          files: Sfoglia.apk
+          files: |
+            Sfoglia.apk
+            Sfoglia.aab
+          fail_on_unmatched_files: false
           make_latest: true
