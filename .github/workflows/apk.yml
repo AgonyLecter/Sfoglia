@@ -133,16 +133,16 @@ jobs:
           chmod +x android/gradlew
           if [ -n "$KS_B64" ]; then
             echo "$KS_B64" | base64 -d > "$RUNNER_TEMP/release.jks"
-            npx cap build android --keystorepath "$RUNNER_TEMP/release.jks" --keystorepass "$KS_PASS" --keystorealias sfoglia --keystorealiaspass "$KS_PASS" --androidreleasetype APK
-            cp "$(find android/app/build/outputs/apk -name '*release*.apk' | grep -v unsigned | head -1)" Sfoglia.apk
-            npx cap build android --keystorepath "$RUNNER_TEMP/release.jks" --keystorepass "$KS_PASS" --keystorealias sfoglia --keystorealiaspass "$KS_PASS" --androidreleasetype AAB
-            cp "$(find android/app/build/outputs/bundle -name '*.aab' | head -1)" Sfoglia.aab
-            echo "Firmato con la chiave AgonyApp"
+            KS="$RUNNER_TEMP/release.jks"; PW="$KS_PASS"
           else
-            npx cap build android --keystorepath "$PWD/keys/sfoglia-update.jks" --keystorepass sfoglia-update --keystorealias sfoglia --keystorealiaspass sfoglia-update --androidreleasetype APK
-            cp "$(find android/app/build/outputs/apk -name '*release*.apk' | grep -v unsigned | head -1)" Sfoglia.apk
-            echo "Firmato con la chiave fissa del repository (aggiornamenti sopra la versione vecchia)"
+            KS="$PWD/keys/sfoglia-update.jks"; PW="sfoglia-update"
           fi
+          cd android
+          SIGN="-Pandroid.injected.signing.store.file=$KS -Pandroid.injected.signing.store.password=$PW -Pandroid.injected.signing.key.alias=sfoglia -Pandroid.injected.signing.key.password=$PW"
+          ./gradlew assembleRelease bundleRelease $SIGN --no-daemon
+          cd ..
+          cp android/app/build/outputs/apk/release/app-release.apk Sfoglia.apk
+          cp android/app/build/outputs/bundle/release/app-release.aab Sfoglia.aab
           ls -la Sfoglia.*
 
       - name: Pubblica l'APK negli artifact
