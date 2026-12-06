@@ -40,6 +40,7 @@ jobs:
               "@capacitor/filesystem": "^8.0.0",
               "@capacitor/haptics": "^8.0.0",
               "@capacitor/share": "^8.0.0",
+              "@capacitor/screen-orientation": "^8.0.0",
               "esbuild": "^0.25.0",
               "fflate": "0.8.2",
               "gifenc": "1.0.3",
