@@ -6,6 +6,9 @@ on:
   push:
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   apk:
     runs-on: ubuntu-latest
@@ -109,8 +112,20 @@ jobs:
           chmod +x gradlew
           ./gradlew assembleDebug --no-daemon
 
-      - name: Pubblica l'APK
+      - name: Rinomina
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk Sfoglia.apk
+
+      - name: Pubblica l'APK negli artifact
         uses: actions/upload-artifact@v4
         with:
           name: Sfoglia-APK
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          path: Sfoglia.apk
+
+      - name: Pubblica l'APK come Release (link diretto)
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.${{ github.run_number }}
+          name: Sfoglia 1.${{ github.run_number }}
+          body: Scarica Sfoglia.apk e installalo sul telefono Android.
+          files: Sfoglia.apk
+          make_latest: true
