@@ -1,0 +1,118 @@
+# Sfoglia: compila l'APK Android a ogni modifica.
+# Mettilo nel repository come  .github/workflows/apk.yml  insieme a  index.html
+name: Costruisci APK Sfoglia
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: android-actions/setup-android@v3
+
+      - name: Prepara il progetto Capacitor
+        run: |
+          mkdir -p www vendor-src
+          cp index.html www/index.html
+          cat > package.json <<'EOF'
+          {
+            "name": "sfoglia",
+            "version": "1.0.0",
+            "private": true,
+            "dependencies": {
+              "@capacitor/android": "^8.0.0",
+              "@capacitor/cli": "^8.0.0",
+              "@capacitor/core": "^8.0.0",
+              "@capacitor/filesystem": "^8.0.0",
+              "@capacitor/haptics": "^8.0.0",
+              "@capacitor/share": "^8.0.0",
+              "esbuild": "^0.25.0",
+              "fflate": "0.8.2",
+              "gifenc": "1.0.3",
+              "mediabunny": "^1.61.3"
+            }
+          }
+          EOF
+          cat > capacitor.config.json <<'EOF'
+          {
+            "appId": "com.sfoglia.app",
+            "appName": "Sfoglia",
+            "webDir": "www",
+            "backgroundColor": "#232327",
+            "android": { "allowMixedContent": false }
+          }
+          EOF
+          echo "export * from 'gifenc';" > vendor-src/gifenc.js
+          echo "export * from 'mediabunny';" > vendor-src/mediabunny.js
+          echo "export * from 'fflate';" > vendor-src/fflate.js
+          npm install
+
+      - name: Librerie dentro l'app (export anche offline)
+        run: |
+          mkdir -p www/vendor
+          for n in gifenc mediabunny fflate; do
+            npx esbuild vendor-src/$n.js --bundle --format=esm --minify --outfile=www/vendor/$n.js
+          done
+
+      - name: Aggiungi Android
+        run: npx cap add android
+
+      - name: Schermo intero immersivo e verticale libero
+        run: |
+          F=android/app/src/main/java/com/sfoglia/app/MainActivity.java
+          cat > $F <<'EOF'
+          package com.sfoglia.app;
+
+          import android.os.Bundle;
+          import androidx.core.view.WindowCompat;
+          import androidx.core.view.WindowInsetsCompat;
+          import androidx.core.view.WindowInsetsControllerCompat;
+          import com.getcapacitor.BridgeActivity;
+
+          public class MainActivity extends BridgeActivity {
+            @Override
+            public void onCreate(Bundle savedInstanceState) {
+              super.onCreate(savedInstanceState);
+              immersive();
+            }
+
+            @Override
+            public void onWindowFocusChanged(boolean hasFocus) {
+              super.onWindowFocusChanged(hasFocus);
+              if (hasFocus) immersive();
+            }
+
+            private void immersive() {
+              WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
+              WindowInsetsControllerCompat c = WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView());
+              c.hide(WindowInsetsCompat.Type.systemBars());
+              c.setSystemBarsBehavior(WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+            }
+          }
+          EOF
+
+      - name: Sincronizza e compila
+        run: |
+          npx cap sync android
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+
+      - name: Pubblica l'APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Sfoglia-APK
+          path: android/app/build/outputs/apk/debug/app-debug.apk
