@@ -1141,7 +1141,7 @@ updTools();
 (async()=>{let p=null;const last=LS.get('last',null);try{if(last)p=await DB.get('p',last)}catch(e){}
  if(!p){try{const ms=await DB.all('m');ms.sort((a,b)=>b.updated-a.updated);if(ms[0])p=await DB.get('p',ms[0].id)}catch(e){}}
  const first=!p;if(!p)p=demoProject();openProject(p);
- if(first)showWelcome()})();
+ if(first||!LS.get('welcomed',0)){LS.set('welcomed',1);showWelcome()}})();
 }
 </script>
 </body>
