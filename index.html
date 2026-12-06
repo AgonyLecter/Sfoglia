@@ -86,7 +86,7 @@ svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke
 #ear:hover i,#ear.hot i{width:56px;height:56px}
 #ear b{position:absolute;right:6px;bottom:4px;font-size:11px;color:#6d675c;font-weight:800;pointer-events:none}
 </style>
-<div id="desk"><div id="stage"></div><div id="ear" title="Tocca: foglio dopo. Trascina: sfoglia"><i></i><b>+</b></div></div>
+<div id="desk"><div id="stage"></div><div id="hint"></div><div id="ear" title="Tocca: foglio dopo. Trascina: sfoglia"><i></i><b>+</b></div></div>
 
 <style>
 #top{position:fixed;top:calc(var(--st) + 8px);left:calc(var(--sl) + 8px);right:calc(var(--sr) + 8px);display:flex;gap:8px;align-items:flex-start;pointer-events:none;z-index:5}
@@ -133,6 +133,7 @@ svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke
   <button class="ib" data-a="undo" aria-label="Annulla"><svg class="i"><use href="#i-undo"/></svg></button>
   <button class="ib" data-a="redo" aria-label="Ripeti"><svg class="i"><use href="#i-redo"/></svg></button>
   <button class="ib" data-a="fit" aria-label="Centra"><svg class="i"><use href="#i-fit"/></svg></button>
+  <button class="ib" data-a="help" aria-label="Aiuto"><svg class="i"><use href="#i-help"/></svg></button>
 </div>
 
 <style>
@@ -239,6 +240,50 @@ input[type=text]{font:inherit;font-size:16px;background:rgba(255,255,255,.08);co
   </div>
 </div>
 
+<style>
+.ib small.lb{display:none}
+.labels .rail .ib{width:60px;height:54px;grid-template-rows:1fr auto;padding-top:6px}
+.labels .rail .ib small.lb{display:block;font-size:9.5px;line-height:1;color:var(--mute);margin-bottom:6px;white-space:nowrap;pointer-events:none}
+.labels .rail .ib.on small.lb{color:#fff}
+.labels .rail{max-height:calc(100dvh - 186px)}
+#hint{position:absolute;transform:translate(-50%,-50%);text-align:center;pointer-events:none;color:#8b8578;display:none;z-index:2;width:240px;animation:hpulse 2.4s ease-in-out infinite}
+#hint b{display:block;font-size:17px;color:#5f594e;line-height:1.15;margin-bottom:4px}
+#hint span{font-size:12.5px;line-height:1.3;display:block}
+@keyframes hpulse{50%{opacity:.55}}
+#tip{position:fixed;z-index:45;max-width:250px;padding:10px 13px;font-size:13.5px;line-height:1.35;display:none;pointer-events:none}
+#tip b{display:block;font-size:15px;margin-bottom:2px}
+#coach{position:fixed;inset:0;z-index:40;pointer-events:none;display:none}
+#coach.show{display:block}
+#coach .hole{position:absolute;border-radius:20px;box-shadow:0 0 0 200vmax rgba(8,8,12,.6);transition:left .35s,top .35s,width .35s,height .35s;outline:3px solid var(--red);outline-offset:2px;animation:cpulse 1.6s ease-in-out infinite}
+@keyframes cpulse{50%{outline-color:rgba(255,90,78,.2)}}
+#coach .bub{position:absolute;left:14px;right:14px;margin:0 auto;max-width:440px;padding:16px 16px 12px;pointer-events:auto}
+#coach .ct{font-size:19px;display:block;margin-bottom:4px;font-weight:800}
+#coach .cx{margin:0 0 12px;font-size:15.5px;line-height:1.45}
+#coach .dots{display:flex;gap:5px;justify-content:center;margin-top:10px}
+#coach .dots i{width:6px;height:6px;border-radius:3px;background:rgba(255,255,255,.25)}
+#coach .dots i.on{background:var(--red);width:16px}
+#cWait{color:var(--yel,#ffd23f);font-size:13.5px;align-self:center;flex:1}
+.btn.sm{min-height:42px;padding:8px 14px;font-size:15px}
+#welcome{position:fixed;inset:0;z-index:36;display:none;flex-direction:column;background:radial-gradient(120% 80% at 50% 30%,#35343a,#1b1b1e);padding:calc(var(--st) + 10px) 20px calc(var(--sb) + 20px)}
+#welcome.show{display:flex}
+#wcv{flex:1;min-height:180px;width:100%;display:block}
+.wbox{max-width:460px;width:100%;margin:0 auto;display:flex;flex-direction:column;gap:10px}
+.wbox h1{font-size:46px;line-height:1;margin:0;font-weight:800}
+.wbox p{margin:0 0 6px;color:var(--mute);font-size:16px;line-height:1.4}
+.btn.big{min-height:56px;font-size:18px;width:100%}
+.mut{color:var(--mute);font-size:14px;margin:0 0 12px}
+.lesson .num{width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.1);display:grid;place-items:center;font-weight:800;flex:none}
+.lesson .star{font-size:22px;color:rgba(255,255,255,.18)}.lesson .star.on{color:#ffd23f}
+#lpv{width:100%;max-width:300px;aspect-ratio:1;border-radius:14px;display:block;margin:0 auto 6px;background:#fbfaf6}
+#sheet p{line-height:1.45}
+</style>
+<div id="tip" class="glass"></div>
+<div id="coach"><div class="hole"></div><div class="bub glass"><span class="ct"></span><p class="cx"></p><div class="row"><span id="cWait">Prova tu: ti aspetto</span><button class="btn ghost sm" data-a="coachSkip">Salta</button><button class="btn sm" id="cNext" data-a="coachNext">Avanti</button></div><div class="dots"></div></div></div>
+<div id="welcome"><canvas id="wcv"></canvas><div class="wbox"><h1>Sfoglia</h1><p>Disegna. Volta pagina. Si muove.<br>Il blocchetto di quando eri piccolo, con i superpoteri.</p>
+<button class="btn big" data-a="tutorial">Imparo in un minuto</button>
+<button class="btn ghost big" data-a="school">Scuola di animazione</button>
+<div class="row" style="justify-content:center"><button class="chip" data-a="wBlank">Foglio bianco</button><button class="chip" data-a="wDemo">Guarda l'esempio</button><button class="chip" data-a="wProjects">I miei progetti</button></div></div></div>
+
 <script type="module">
 {
 /* ================= utilità ================= */
@@ -270,7 +315,7 @@ const mkFrame=()=>({id:uid(),hold:1,cells:{},cam:null,ref:null,v:bump()});
 function newProject(name='Nuova animazione',fmt='1:1'){const[w,h]=FORMATS[fmt];const BG={id:uid(),name:'Sfondo',vis:true,op:1,fixed:true},L1={id:uid(),name:'Disegno',vis:true,op:1,fixed:false};
  return{v:1,id:uid(),name,fmt,w,h,fps:12,mode:'loop',paper:'quadretti',boil:false,layers:[BG,L1],fixed:{[BG.id]:[]},frames:[mkFrame()],ref:null,refOp:.4,audio:null,created:Date.now(),updated:Date.now()}}
 let P=newProject(), cur=0, curLayer=P.layers[1].id, fixedV=1, layersV=1;
-const S=Object.assign({tool:'pen',brush:'pen',color:'#1d1d1f',size:{pencil:5,pen:9,marker:28,erase:34},op:1,shape:'line',onion:{on:true,prev:1,next:1,op:.4},showRef:true,recent:['#1d1d1f','#e8453c','#2f6fe4','#f5b82e','#2e9e5b','#8e44ad','#ffffff','#8a5a33'],flipSound:true},LS.get('state',{}));
+const S=Object.assign({tool:'pen',brush:'pen',color:'#1d1d1f',size:{pencil:5,pen:9,marker:28,erase:34},op:1,shape:'line',onion:{on:true,prev:1,next:1,op:.4},showRef:true,recent:['#1d1d1f','#e8453c','#2f6fe4','#f5b82e','#2e9e5b','#8e44ad','#ffffff','#8a5a33'],flipSound:true,labels:true,steady:.3,mirror:false,newCopy:false,seen:{}},LS.get('state',{}));S.seen=S.seen||{};
 S.size=Object.assign({pencil:5,pen:9,marker:28,erase:34},S.size);S.onion=Object.assign({on:true,prev:1,next:1,op:.4},S.onion);
 let camMode=false;
 const curL=()=>P.layers.find(l=>l.id===curLayer)||P.layers[P.layers.length-1];
@@ -312,7 +357,7 @@ function drawItems(g,items,boil){for(const it of items)drawItem(g,it,boil);g.glo
 const pool={};
 function tmp(w,h,slot){let c=pool[slot];if(!c)c=pool[slot]=document.createElement('canvas');if(c.width!==w||c.height!==h){c.width=w;c.height=h}return c}
 function composite(g,f,setT,o={}){const W=g.canvas.width,H=g.canvas.height,t=tmp(W,H,o.slot||'L'),tg=t.getContext('2d');
- for(const L of P.layers){if(!L.vis||(o.filter&&!o.filter(L)))continue;const items=o.swap&&L.id===o.swap.layer?o.swap.items:cellItems(f,L);if(!items.length)continue;
+ for(const L of P.layers){if(!L.vis||(L.guide&&o.noGuide)||(o.filter&&!o.filter(L)))continue;const items=o.swap&&L.id===o.swap.layer?o.swap.items:cellItems(f,L);if(!items.length)continue;
   tg.setTransform(1,0,0,1,0,0);tg.clearRect(0,0,W,H);setT(tg);drawItems(tg,items,o.boil);
   g.save();g.setTransform(1,0,0,1,0,0);g.globalAlpha=L.op;g.drawImage(t,0,0);g.restore()}}
 
@@ -340,7 +385,7 @@ function renderOut(g,i,o={}){const W=g.canvas.width,H=g.canvas.height,sc=W/P.w,f
  const pb=PAPERS[P.paper];
  if(o.paper!==false&&pb.bg!=='transparent'){g.fillStyle=pb.bg;g.fillRect(0,0,W,H);g.save();setT(g);g.drawImage(paperC,0,0,P.w,P.h);g.restore()}
  else if(o.bg){g.fillStyle=o.bg;g.fillRect(0,0,W,H)}
- composite(g,f,setT,{boil:o.boil});g.setTransform(1,0,0,1,0,0)}
+ composite(g,f,setT,{boil:o.boil,noGuide:true});g.setTransform(1,0,0,1,0,0)}
 
 /* ================= stage e vista ================= */
 const desk=$('#desk'),stage=$('#stage'),ear=$('#ear');
@@ -350,11 +395,11 @@ const view={x:0,y:0,s:1,r:0};
 function sizeAll(){for(const n in CV){CV[n].width=P.w;CV[n].height=P.h}paperC.width=P.w;paperC.height=P.h;stage.style.width=P.w+'px';stage.style.height=P.h+'px';repaper()}
 function repaper(){drawPaper(paperC.getContext('2d'),P.w,P.h,P.paper);const g=cx('paper');g.clearRect(0,0,P.w,P.h);g.drawImage(paperC,0,0);stage.style.background=PAPERS[P.paper].bg==='transparent'?'repeating-conic-gradient(#e8e8e8 0 25%,#fff 0 50%) 0 0/40px 40px':PAPERS[P.paper].bg}
 function applyView(){stage.style.transform=`translate(${view.x}px,${view.y}px) rotate(${view.r}rad) scale(${view.s})`;
- const c=toScreen(P.w,P.h),hot=Math.abs(view.r)<.3;ear.style.display=hot?'block':'none';ear.style.left=(c.x-62)+'px';ear.style.top=(c.y-62)+'px'}
-function fit(){const W=innerWidth,H=innerHeight,narrow=W<600,mx=narrow?62:74,top=70,bot=104;const s=Math.min((W-mx*2)/P.w,(H-top-bot)/P.h);view.s=s;view.r=0;view.x=(W-P.w*s)/2;view.y=top+(H-top-bot-P.h*s)/2;applyView()}
+ const c=toScreen(P.w,P.h),hot=Math.abs(view.r)<.3;ear.style.display=hot?'block':'none';ear.style.left=(c.x-62)+'px';ear.style.top=(c.y-62)+'px';updHint();coachPlace()}
+function fit(){const W=innerWidth,H=innerHeight,narrow=W<600,mx=(narrow?62:74)+(S.labels?12:0),top=70,bot=104;const s=Math.min((W-mx*2)/P.w,(H-top-bot)/P.h);view.s=s;view.r=0;view.x=(W-P.w*s)/2;view.y=top+(H-top-bot-P.h*s)/2;applyView()}
 function toProj(X,Y){const dx=X-view.x,dy=Y-view.y,c=Math.cos(-view.r),s=Math.sin(-view.r);return{x:(dx*c-dy*s)/view.s,y:(dx*s+dy*c)/view.s}}
 function toScreen(x,y){const c=Math.cos(view.r),s=Math.sin(view.r);return{x:view.x+(x*c-y*s)*view.s,y:view.y+(x*s+y*c)*view.s}}
-addEventListener('resize',()=>{fit();if(FL.open)flipResize()});
+addEventListener('resize',()=>{fit();if(FL.open)flipResize();if(WL.on)welcomeSize();coachPlace()});
 
 /* render editor */
 let dirty=false,filmDirty=false;
@@ -365,9 +410,9 @@ function renderEditor(){const f=P.frames[cur];if(!f)return;const W=P.w,H=P.h,L=c
  renderOnion();
  const swap=sel&&sel.preview?{layer:L.id,items:sel.previewCell}:null;
  for(const[n,flt]of[['below',l=>P.layers.indexOf(l)<li],['cur',l=>l===L],['above',l=>P.layers.indexOf(l)>li]]){const g=cx(n);idT(g);g.clearRect(0,0,W,H);composite(g,f,idT,{filter:flt,swap})}
- drawUI();updInfo()}
+ drawUI();updInfo();updHint()}
 function renderOnion(){const g=cx('onion'),W=P.w,H=P.h;g.clearRect(0,0,W,H);if(!S.onion.on||camMode)return;const t=tmp(W,H,'O'),tg=t.getContext('2d');
- const one=(i,col,a)=>{if(i<0||i>=P.frames.length)return;idT(tg);tg.clearRect(0,0,W,H);composite(tg,P.frames[i],idT,{filter:l=>!l.fixed,slot:'L2'});tg.globalCompositeOperation='source-in';tg.fillStyle=col;tg.fillRect(0,0,W,H);tg.globalCompositeOperation='source-over';g.globalAlpha=a;g.drawImage(t,0,0)};
+ const one=(i,col,a)=>{if(i<0||i>=P.frames.length)return;idT(tg);tg.clearRect(0,0,W,H);composite(tg,P.frames[i],idT,{filter:l=>!l.fixed&&!l.guide,slot:'L2'});tg.globalCompositeOperation='source-in';tg.fillStyle=col;tg.fillRect(0,0,W,H);tg.globalCompositeOperation='source-over';g.globalAlpha=a;g.drawImage(t,0,0)};
  for(let k=S.onion.prev;k>=1;k--)one(cur-k,'#ff3b30',S.onion.op*(1-(k-1)*.3));for(let k=S.onion.next;k>=1;k--)one(cur+k,'#2f7bff',S.onion.op*(1-(k-1)*.3));g.globalAlpha=1}
 function updInfo(){$('#pname').textContent=P.name;$('#pinfo').textContent=`Foglio ${cur+1}/${P.frames.length} · ${curL().name}`;$('#b-onion').classList.toggle('on',S.onion.on);$('#b-cam').classList.toggle('on',camMode)}
 
@@ -393,7 +438,7 @@ const DB={db:null,async open(){if(this.db)return this.db;this.db=await new Promi
  async run(st,mode,fn){const db=await this.open();return new Promise((res,rej)=>{const t=db.transaction(st,mode),q=fn(t.objectStore(st));t.oncomplete=()=>res(q&&q.result);t.onerror=()=>rej(t.error)})},
  put(st,v){return this.run(st,'readwrite',s=>s.put(v))},get(st,id){return this.run(st,'readonly',s=>s.get(id))},all(st){return this.run(st,'readonly',s=>s.getAll())},del(st,id){return this.run(st,'readwrite',s=>s.delete(id))}};
 let saveT=null,saveWarned=false;
-function changed(){scheduleRender(true);clearTimeout(saveT);saveT=setTimeout(save,900)}
+function changed(){scheduleRender(true);clearTimeout(saveT);saveT=setTimeout(save,900);coachCheck();lessonCheck()}
 async function save(){P.updated=Date.now();try{const c=document.createElement('canvas');c.width=160;c.height=Math.round(160*P.h/P.w);renderOut(c.getContext('2d'),0,{cam:false});
  await DB.put('p',P);await DB.put('m',{id:P.id,name:P.name,updated:P.updated,frames:P.frames.length,thumb:c.toDataURL('image/jpeg',.7)});LS.set('last',P.id)}catch(e){if(!saveWarned){saveWarned=true;toast('Salvataggio automatico non disponibile qui')}}}
 function openProject(p){P=p;P.fixed=P.fixed||{};P.layers.forEach(l=>{if(l.fixed&&!P.fixed[l.id])P.fixed[l.id]=[]});P.frames.forEach(f=>{f.v=bump();f.cells=f.cells||{};f.hold=f.hold||1});
@@ -438,7 +483,7 @@ function endGest(){const g=gest;gest=null;const dt=performance.now()-g.t;
  if(!g.moved&&dt<320){if(g.max===2)undo();else if(g.max>=3)redo()}}
 
 /* strumenti */
-function startTool(e){const p=toProj(e.clientX,e.clientY),t=S.tool,L=curL();
+function startTool(e){const p=toProj(e.clientX,e.clientY),t=S.tool,L=curL();hint.style.display='none';
  if(t==='lasso'){if(sel){const h=hitSel(p);if(h){commit();sel.drag={mode:h,p0:p};return}endSel()}lasso=[p.x,p.y];return}
  if(!L.vis){toast('Il livello «'+L.name+'» è nascosto');return}
  if(t==='fill'||t==='shape'){if(t==='shape')shape={a:p,b:p};else draw={fill:true,p,sx:e.clientX,sy:e.clientY};return}
@@ -450,9 +495,9 @@ function startTool(e){const p=toProj(e.clientX,e.clientY),t=S.tool,L=curL();
 function addPt(e,first){const d=draw,p=toProj(e.clientX,e.clientY);let pr;
  if(d.pen&&e.pressure>0)pr=e.pressure;else{const dt=Math.max(1,e.timeStamp-d.lt),v=Math.hypot(e.clientX-d.lx,e.clientY-d.ly)/dt;d.vel=lerp(d.vel,v,.25);pr=clamp(1.05-d.vel*.35,.3,1);d.sp=lerp(d.sp,pr,first?1:.22);pr=d.sp}
  d.lt=e.timeStamp;d.lx=e.clientX;d.ly=e.clientY;
- const a=d.pen?.78:.55;let x=p.x,y=p.y;if(d.last){x=lerp(d.last[0],x,a);y=lerp(d.last[1],y,a);if(Math.hypot(x-d.last[0],y-d.last[1])<.7/Math.max(.3,view.s)&&!first)return}
+ const a=Math.max(.12,(d.pen?.82:.6)*(1-S.steady*.8));let x=p.x,y=p.y;if(d.last){x=lerp(d.last[0],x,a);y=lerp(d.last[1],y,a);if(Math.hypot(x-d.last[0],y-d.last[1])<.7/Math.max(.3,view.s)&&!first)return}
  d.pts.push(x,y,pr);d.last=[x,y];
- if(d.tool==='erase'){const n=d.pts.length/3;if(n>=1){const seg=d.pts.slice(Math.max(0,(n-2)*3));const g=cx('cur');idT(g);drawItem(g,{t:'s',tool:'erase',w:S.size.erase,o:1,p:seg},null);g.globalCompositeOperation='source-over'}}}
+ if(d.tool==='erase'){const n=d.pts.length/3;if(n>=1){const seg=d.pts.slice(Math.max(0,(n-2)*3));const g=cx('cur');idT(g);const ei={t:'s',tool:'erase',w:S.size.erase,o:1,p:seg};drawItem(g,ei,null);if(S.mirror){g.setTransform(-1,0,0,1,P.w,0);drawItem(g,ei,null);idT(g)}g.globalCompositeOperation='source-over'}}}
 function moveTool(e){const p=toProj(e.clientX,e.clientY);
  if(sel&&sel.drag){dragSel(p);return}
  if(lasso){lasso.push(p.x,p.y);drawUI();return}
@@ -466,18 +511,19 @@ function moveTool(e){const p=toProj(e.clientX,e.clientY);
 function endTool(e){
  if(sel&&sel.drag){endDragSel();return}
  if(lasso){const poly=lasso;lasso=null;selectLasso(poly);return}
- if(shape){const s=shape;shape=null;cx('live').clearRect(0,0,P.w,P.h);if(Math.hypot(s.b.x-s.a.x,s.b.y-s.a.y)>3)addItem(shapeItem(s.a,s.b));return}
+ if(shape){const s=shape;shape=null;cx('live').clearRect(0,0,P.w,P.h);if(Math.hypot(s.b.x-s.a.x,s.b.y-s.a.y)>3){const si=shapeItem(s.a,s.b);addItem(S.mirror?[si,mirrorIt(si)]:si)}return}
  if(!draw)return;const d=draw;draw=null;clearTimeout(d.lp);
  if(d.fill){if(Math.hypot(e.clientX-d.sx,e.clientY-d.sy)<12)bucket(d.p);return}
  if(d.pts.length===3)d.pts.push(d.pts[0]+.4,d.pts[1]+.4,d.pts[2]);
  cx('live').clearRect(0,0,P.w,P.h);
- const it={t:'s',tool:d.tool,c:S.color,w:S.size[d.tool],o:d.tool==='erase'?1:S.op,p:d.pts.map(v=>Math.round(v*100)/100),k:Math.random()*1000};addItem(it)}
+ const it={t:'s',tool:d.tool,c:S.color,w:S.size[d.tool],o:d.tool==='erase'?1:S.op,p:d.pts.map(v=>Math.round(v*100)/100),k:Math.random()*1000};addItem(S.mirror?[it,mirrorIt(it)]:it)}
+const mirrorIt=it=>({...xf(it,{a:-1,b:0,c:0,d:1,e:P.w,f:0}),k:Math.random()*1000});
 function cancelDraw(){if(!draw)return;clearTimeout(draw.lp);const er=draw.tool==='erase';draw=null;cx('live').clearRect(0,0,P.w,P.h);if(er)scheduleRender()}
-function addItem(it,atStart){const f=P.frames[cur],L=curL();commit();const items=cellItems(f,L);setCell(f,L,atStart?[it,...items]:[...items,it]);changed()}
+function addItem(it,atStart){const arr=Array.isArray(it)?it:[it];const f=P.frames[cur],L=curL();commit();const items=cellItems(f,L);setCell(f,L,atStart?[...arr,...items]:[...items,...arr]);changed();emit('stroke')}
 function renderLive(){const g=cx('live');idT(g);g.clearRect(0,0,P.w,P.h);
- if(shape){drawItem(g,shapeItem(shape.a,shape.b),null);g.globalAlpha=1;g.globalCompositeOperation='source-over';return}
+ if(shape){const si=shapeItem(shape.a,shape.b);drawItem(g,si,null);if(S.mirror){g.setTransform(-1,0,0,1,P.w,0);drawItem(g,si,null);idT(g)}g.globalAlpha=1;g.globalCompositeOperation='source-over';return}
  if(!draw||draw.fill||draw.tool==='erase')return;const p=draw.pts.concat(draw.pred);if(!p.length)return;
- drawItem(g,{t:'s',tool:draw.tool,c:S.color,w:S.size[draw.tool],o:S.op,p,k:1},null);g.globalAlpha=1;g.globalCompositeOperation='source-over'}
+ const li={t:'s',tool:draw.tool,c:S.color,w:S.size[draw.tool],o:S.op,p,k:1};drawItem(g,li,null);if(S.mirror){g.setTransform(-1,0,0,1,P.w,0);drawItem(g,li,null);idT(g)}g.globalAlpha=1;g.globalCompositeOperation='source-over'}
 function shapeItem(a,b){const pts=[],m=S.shape,push=(x,y)=>pts.push(x,y,.75);
  if(m==='line'){const n=Math.max(2,Math.ceil(Math.hypot(b.x-a.x,b.y-a.y)/5));for(let i=0;i<=n;i++)push(lerp(a.x,b.x,i/n),lerp(a.y,b.y,i/n))}
  else if(m==='rect'){const c=[[a.x,a.y],[b.x,a.y],[b.x,b.y],[a.x,b.y],[a.x,a.y]];for(let k=0;k<4;k++){const[p,q]=[c[k],c[k+1]],n=Math.max(1,Math.ceil(Math.hypot(q[0]-p[0],q[1]-p[1])/6));for(let i=k?1:0;i<=n;i++)push(lerp(p[0],q[0],i/n),lerp(p[1],q[1],i/n))}}
@@ -491,7 +537,7 @@ function dilate(src,W,H,r){const tmpA=new Uint8Array(W*H),out=new Uint8Array(W*H
  return out}
 async function bucket(p){const W=P.w,H=P.h,x0=Math.floor(p.x),y0=Math.floor(p.y);if(x0<0||y0<0||x0>=W||y0>=H)return;
  toast('Riempio…',800);await raf();
- const c=tmp(W,H,'F'),g=c.getContext('2d',{willReadFrequently:true});idT(g);g.clearRect(0,0,W,H);composite(g,P.frames[cur],idT,{filter:l=>l.vis,slot:'L3'});
+ const c=tmp(W,H,'F'),g=c.getContext('2d',{willReadFrequently:true});idT(g);g.clearRect(0,0,W,H);composite(g,P.frames[cur],idT,{filter:l=>l.vis&&!l.guide,slot:'L3'});
  const d=g.getImageData(0,0,W,H).data,wall0=new Uint8Array(W*H);for(let i=0;i<W*H;i++)wall0[i]=d[i*4+3]>90?1:0;
  const wall=dilate(wall0,W,H,2);if(wall[y0*W+x0]){toast('Tocca dentro un\'area chiusa');return}
  const m=new Uint8Array(W*H),st=[x0,y0];let cnt=0,minx=W,miny=H,maxx=0,maxy=0;
@@ -538,6 +584,7 @@ function endDragSel(){const d=sel.drag;sel.drag=null;if(!sel.preview){HIS.u.pop(
 const clone=it=>it.p?{...it,p:it.p.slice()}:{...it};
 let clip=null;
 function drawUI(){const g=cx('ui');idT(g);g.clearRect(0,0,P.w,P.h);const k=1/view.s;
+ if(S.mirror&&!camMode){g.setLineDash([10*k,8*k]);g.lineWidth=2*k;g.strokeStyle='rgba(255,90,78,.7)';g.beginPath();g.moveTo(P.w/2,0);g.lineTo(P.w/2,P.h);g.stroke();g.setLineDash([])}
  if(lasso&&lasso.length>2){g.beginPath();g.moveTo(lasso[0],lasso[1]);for(let i=2;i<lasso.length;i+=2)g.lineTo(lasso[i],lasso[i+1]);g.closePath();g.fillStyle='rgba(75,139,255,.1)';g.fill();g.setLineDash([8*k,6*k]);g.lineWidth=2*k;g.strokeStyle='#2f6fe4';g.stroke();g.setLineDash([])}
  if(sel){const b=sel.pbox||sel.box;g.setLineDash([8*k,6*k]);g.lineWidth=2*k;g.strokeStyle='#2f6fe4';g.strokeRect(b.x,b.y,b.w,b.h);g.setLineDash([]);
   if(!sel.drag){const ccx=b.x+b.w/2;g.beginPath();g.moveTo(ccx,b.y);g.lineTo(ccx,b.y-44*k);g.stroke();for(const[hx,hy]of[[ccx,b.y-44*k],[b.x+b.w,b.y+b.h]]){g.beginPath();g.arc(hx,hy,11*k,0,7);g.fillStyle='#fff';g.fill();g.lineWidth=3*k;g.stroke()}}}
@@ -551,7 +598,7 @@ ear.addEventListener('pointerdown',e=>{e.stopPropagation();try{ear.setPointerCap
 ear.addEventListener('pointermove',e=>{if(!earD)return;const d=(earD.x-e.clientX)+(earD.y-e.clientY)*.5;if(Math.abs(d)>8&&!earD.moved){earD.moved=true;CV.play.style.display='block'}
  if(!earD.moved)return;const n=P.frames.length,i=((earD.start+Math.round(d/16))%n+n)%n;if(i!==earD.last){earD.last=i;vib(5);renderOut(cx('play'),i,{cam:false});flick()}});
 const earUp=()=>{if(!earD)return;const d=earD;earD=null;ear.classList.remove('hot');CV.play.style.display='none';
- if(!d.moved){if(cur===P.frames.length-1){commit();P.frames.push(mkFrame());cur=P.frames.length-1;changed();toast('Nuovo foglio '+(cur+1),900)}else goto(cur+1);vib(8)}};
+ if(!d.moved){if(cur===P.frames.length-1){commit();const nf=mkFrame();if(S.newCopy){nf.cells={...P.frames[cur].cells}}P.frames.push(nf);cur=P.frames.length-1;changed();toast('Foglio '+(cur+1),900)}else goto(cur+1);vib(8);emit('newframe')}};
 ear.addEventListener('pointerup',earUp);ear.addEventListener('pointercancel',earUp);
 
 /* ================= operazioni sui fogli ================= */
@@ -579,7 +626,7 @@ function tweenStroke(a,b,t){const K=clamp(Math.max(a.p.length,b.p.length)/3|0,12
 function collapse(a,I,t){const p=a.p.slice();for(let i=0;i<p.length;i+=3){p[i]=lerp(p[i],I.x,t);p[i+1]=lerp(p[i+1],I.y,t)}return{...a,p,w:a.w*(1-t),o:a.o*(1-t*.6)}}
 const EASE={lineare:t=>t,morbido:t=>t*t*(3-2*t),accelera:t=>t*t,rallenta:t=>1-(1-t)*(1-t)};
 function inbetween(i,n,ease){const A=P.frames[i],B=P.frames[i+1];if(!B)return toast('Serve un foglio dopo questo');commit();const out=[];
- for(let k=1;k<=n;k++){const t=EASE[ease](k/(n+1)),f=mkFrame();f.hold=A.hold;for(const L of P.layers){if(L.fixed)continue;const c=tweenCells(A.cells[L.id]||[],B.cells[L.id]||[],t);if(c.length)f.cells[L.id]=c}out.push(f)}
+ for(let k=1;k<=n;k++){const t=EASE[ease](k/(n+1)),f=mkFrame();f.hold=A.hold;for(const L of P.layers){if(L.fixed||L.guide)continue;const c=tweenCells(A.cells[L.id]||[],B.cells[L.id]||[],t);if(c.length)f.cells[L.id]=c}out.push(f)}
  P.frames.splice(i+1,0,...out);cur=i+1;changed();toast(`Creati ${n} fogli intermedi`)}
 
 /* ================= riproduzione ================= */
@@ -587,10 +634,10 @@ let playing=false,playRaf=0;
 function seqTicks(){const s=[];P.frames.forEach((f,i)=>{for(let h=0;h<f.hold;h++)s.push(i)});if(P.mode==='ping'&&P.frames.length>2){for(let i=P.frames.length-2;i>=1;i--)for(let h=0;h<P.frames[i].hold;h++)s.push(i)}return s}
 function runsOf(seq,boil){const r=[];seq.forEach((fi,t)=>{const seed=boil?Math.floor(t/2):null;const l=r[r.length-1];if(l&&l.i===fi&&l.seed===seed)l.n++;else r.push({i:fi,n:1,seed})});return r}
 function play(){if(playing)return stopPlay();endSel(true);playing=true;document.body.classList.add('chrome-off');$('#b-play').innerHTML=ico('pause');CV.play.style.display='block';
- const seq=seqTicks(),g=cx('play');let t0=performance.now(),last=-1;startAudio(0);
+ const seq=seqTicks(),g=cx('play');let t0=performance.now(),last=-1;startAudio(0);hint.style.display='none';setTimeout(()=>emit('play'),50);
  const loop=now=>{if(!playing)return;let tick=Math.floor((now-t0)/1000*P.fps);if(tick>=seq.length){t0+=seq.length/P.fps*1000;tick=0;last=-1;startAudio(0)}
   const key=seq[tick]+':'+(P.boil?Math.floor(tick/2):0);if(key!==last){last=key;renderOut(g,seq[tick],{boil:P.boil?Math.floor(tick/2):null})}playRaf=requestAnimationFrame(loop)};playRaf=requestAnimationFrame(loop)}
-function stopPlay(){playing=false;cancelAnimationFrame(playRaf);stopAudio();document.body.classList.remove('chrome-off');$('#b-play').innerHTML=ico('play');CV.play.style.display='none'}
+function stopPlay(){if(playing)setTimeout(()=>{emit('stop');updHint()},50);playing=false;cancelAnimationFrame(playRaf);stopAudio();document.body.classList.remove('chrome-off');$('#b-play').innerHTML=ico('play');CV.play.style.display='none'}
 
 /* ================= audio ================= */
 let actx=null,abuf=null,asrc=null;
@@ -642,8 +689,8 @@ function flipFrame(now){if(!FL.open)return;const dt=Math.min(50,now-(FL.lt||now)
  const g=fcv.getContext('2d'),R=FL.rect;g.setTransform(R.d,0,0,R.d,0,0);const bg=g.createRadialGradient(innerWidth/2,innerHeight*.45,10,innerWidth/2,innerHeight*.45,Math.max(innerWidth,innerHeight)*.75);bg.addColorStop(0,'#38363a');bg.addColorStop(1,'#19191c');g.fillStyle=bg;g.fillRect(0,0,innerWidth,innerHeight);
  let t=FL.pos-ip;if(FL.auto&&!FL.drag)t=EASE.morbido(clamp((t-.15)/.7,0,1));drawBook(g,R,ip+t,N,flipPage);FL.raf=requestAnimationFrame(flipFrame)}
 function openFlip(){if(playing)stopPlay();endSel(true);FL.pages=[];P.frames.forEach((f,i)=>{for(let h=0;h<f.hold;h++)FL.pages.push(i)});FL.open=true;FL.auto=false;FL.pos=Math.max(0,FL.pages.indexOf(cur));FL.vel=0;FL.last=-1;
- $('#flip').classList.add('show');flipResize();$('#fl-auto').innerHTML=ico('play');$('#fl-auto').classList.add('on');$('#fl-snd').innerHTML=ico(S.flipSound?'sound':'mute');FL.lt=0;FL.raf=requestAnimationFrame(flipFrame);try{AC().resume()}catch(e){}}
-function closeFlip(){FL.open=false;cancelAnimationFrame(FL.raf);$('#flip').classList.remove('show');FL.cache.clear()}
+ $('#flip').classList.add('show');flipResize();$('#fl-auto').innerHTML=ico('play');$('#fl-auto').classList.add('on');$('#fl-snd').innerHTML=ico(S.flipSound?'sound':'mute');FL.lt=0;FL.raf=requestAnimationFrame(flipFrame);try{AC().resume()}catch(e){}emit('flip')}
+function closeFlip(){if(FL.open)setTimeout(()=>emit('flipclose'),50);FL.open=false;cancelAnimationFrame(FL.raf);$('#flip').classList.remove('show');FL.cache.clear()}
 fcv.addEventListener('pointerdown',e=>{try{fcv.setPointerCapture(e.pointerId)}catch(_){};FL.auto=false;$('#fl-auto').innerHTML=ico('play');FL.drag={x:e.clientX,y:e.clientY,pos:FL.pos,lx:e.clientX,ly:e.clientY,lt:performance.now()};FL.vel=0;$('#fliphint').style.opacity=0});
 fcv.addEventListener('pointermove',e=>{const d=FL.drag;if(!d)return;const pp=Math.max(10,FL.rect.w/26);const delta=((d.x-e.clientX)+(d.y-e.clientY)*.55)/pp;const np=clamp(d.pos+delta,0,FL.pages.length-1);
  const now=performance.now(),dt=Math.max(1,now-d.lt);FL.vel=lerp(FL.vel,(np-FL.pos)/dt,.5);d.lt=now;FL.pos=np});
@@ -652,15 +699,15 @@ const flUp=()=>{if(!FL.drag)return;FL.drag=null;if(Math.abs(FL.vel)<.002)FL.vel=
 /* ================= colore e dimensione ================= */
 function setColor(c){S.color=c;S.recent=[c,...S.recent.filter(x=>x.toLowerCase()!==c.toLowerCase())].slice(0,12);if(S.tool==='erase'||S.tool==='lasso')setTool(S.brush);LS.set('state',S);updTools()}
 function setTool(t){if(t==='shape'&&S.tool==='shape'){const m=['line','rect','ellipse'];S.shape=m[(m.indexOf(S.shape)+1)%3];toast({line:'Linea',rect:'Rettangolo',ellipse:'Ellisse'}[S.shape],800)}
- if(t!=='lasso')endSel();S.tool=t;if(['pencil','pen','marker'].includes(t))S.brush=t;LS.set('state',S);updTools()}
+ if(t!=='lasso')endSel();if(!S.seen[t]&&DESC[t]){S.seen[t]=1;setTimeout(()=>toast(DESC[t][0]+': '+DESC[t][1],3200),60)}S.tool=t;if(['pencil','pen','marker'].includes(t))S.brush=t;LS.set('state',S);updTools()}
 function updTools(){$$('[data-tool]').forEach(b=>b.classList.toggle('on',b.dataset.tool===S.tool));$('#shapeIco').setAttribute('href','#i-'+S.shape);
  $('#cdot').style.background=S.color;const sz=S.size[S.tool]||S.size[S.brush];const d=clamp(Math.sqrt(sz)*4,6,30);const sd=$('#sdot');sd.style.width=sd.style.height=d+'px'}
 $('#railL').addEventListener('click',e=>{const b=e.target.closest('[data-tool]');if(b)setTool(b.dataset.tool)});
 
 /* ================= fogli (sheet) ================= */
 const sheet=$('#sheet'),scrim=$('#scrim');let sheetOnIn=null;
-function openSheet(html,onIn){sheet.innerHTML='<div class="grab"></div>'+html;sheetOnIn=onIn||null;sheet.classList.add('show');scrim.classList.add('show');sheet.scrollTop=0}
-function closeSheet(){sheet.classList.remove('show');scrim.classList.remove('show');sheetOnIn=null}
+function openSheet(html,onIn){clearInterval(lpvT);sheet.innerHTML='<div class="grab"></div>'+html;sheetOnIn=onIn||null;sheet.classList.add('show');scrim.classList.add('show');sheet.scrollTop=0}
+function closeSheet(){clearInterval(lpvT);sheet.classList.remove('show');scrim.classList.remove('show');sheetOnIn=null}
 scrim.addEventListener('click',closeSheet);
 sheet.addEventListener('input',e=>{if(sheetOnIn)sheetOnIn(e.target)});
 function ask(text,ok='Conferma'){return new Promise(res=>{openSheet(`<h2>${esc(text)}</h2><div class="row"><button class="btn" data-a="askY">${esc(ok)}</button><button class="btn ghost" data-a="askN">Annulla</button></div>`);ask.res=res})}
@@ -669,6 +716,8 @@ function pickFile(accept){return new Promise(res=>{fileIn.value='';fileIn.accept
 
 function sheetMenu(){openSheet(`<h2>${esc(P.name)}</h2>
  <div class="list">
+ <button class="item" data-a="school">${ico('book')}<span class="nm">Scuola di animazione<small>Lezioni guidate da ricalcare, dalla palla alla camminata</small></span></button>
+ <button class="item" data-a="tutorial">${ico('help')}<span class="nm">Rivedi il tutorial<small>Un minuto, passo passo</small></span></button>
  <button class="item" data-a="projects">${ico('folder')}<span class="nm">I miei progetti<small>Apri, duplica, elimina</small></span></button>
  <button class="item" data-a="newProj">${ico('plus')}<span class="nm">Nuovo progetto<small>Scegli il formato del foglio</small></span></button>
  <button class="item" data-a="rename">${ico('pencil')}<span class="nm">Rinomina</span></button></div>
@@ -684,22 +733,24 @@ function sheetMenu(){openSheet(`<h2>${esc(P.name)}</h2>
  <h3>Altro</h3><div class="list">
  <button class="item" data-a="importProj">${ico('folder')}<span class="nm">Importa progetto (.json)</span></button>
  <button class="item" data-a="full">${ico('fit')}<span class="nm">Schermo intero</span></button>
+ <button class="item" data-a="welcome">${ico('book')}<span class="nm">Schermata iniziale</span></button></div>
+ <h3>Comodità</h3><div class="row"><button class="chip ${S.labels?'on':''}" data-a="labelsT">Nomi sotto gli strumenti</button><button class="chip ${S.newCopy?'on':''}" data-a="newCopyT">Foglio nuovo = copia del precedente</button></div><div>
  <button class="item" data-a="help">${ico('help')}<span class="nm">Gesti e trucchi</span></button></div>`,el=>{
  if(el.dataset.in==='fps'){P.fps=+el.value;$('#fpsv').textContent=P.fps+' fps';computePeaks();changed()}
  if(el.dataset.in==='refOp'){P.refOp=+el.value;CV.ref.style.opacity=P.refOp;changed()}})}
 async function sheetProjects(){let ms=[];try{ms=await DB.all('m')}catch(e){}ms.sort((a,b)=>b.updated-a.updated);
  openSheet(`<h2>I miei progetti</h2>${ms.length?'':'<p style="color:var(--mute)">Nessun progetto salvato su questo dispositivo.</p>'}<div class="list">${ms.map(m=>`<div class="item ${m.id===P.id?'on':''}"><img class="thumbP" alt="" src="${m.thumb&&m.thumb.startsWith('data:image/')?m.thumb:''}"><button class="nm" style="border:0;background:none;text-align:left;padding:0" data-a="openProj" data-v="${esc(m.id)}">${esc(m.name)}<small>${m.frames} fogli · ${new Date(m.updated).toLocaleDateString('it-IT')}</small></button><button class="ib" data-a="dupProj" data-v="${esc(m.id)}" aria-label="Duplica">${ico('copy')}</button><button class="ib" data-a="delProj" data-v="${esc(m.id)}" aria-label="Elimina">${ico('trash')}</button></div>`).join('')}</div>`)}
 function sheetNew(){openSheet(`<h2>Nuovo progetto</h2><h3>Formato del foglio</h3><div class="grid">${Object.keys(FORMATS).map(k=>`<button class="card" data-a="mkProj" data-v="${k}"><b>${k}</b><small>${{'1:1':'Quadrato, come un blocchetto','4:5':'Verticale per i social','9:16':'Storie e TikTok','16:9':'Video orizzontale','4:3':'Quaderno classico'}[k]}</small></button>`).join('')}</div>`)}
-function sheetOnion(){const o=S.onion;openSheet(`<h2>Carta velina</h2><div class="row"><button class="chip ${o.on?'on':''}" data-a="onionOn">${o.on?'Attiva':'Spenta'}</button></div>
+function sheetOnion(){const o=S.onion;openSheet(`<h2>Carta velina</h2><p class="mut">Vedi in trasparenza i fogli vicini, come sul tavolo luminoso: <b style="color:#ff6b61">rosso</b> è il foglio prima, <b style="color:#6fa2ff">blu</b> quello dopo. Usali come traccia per disegnare la posizione successiva.</p><div class="row"><button class="chip ${o.on?'on':''}" data-a="onionOn">${o.on?'Attiva':'Spenta'}</button></div>
  <div class="lbl"><span>Fogli prima (rosso)</span><b id="ov1">${o.prev}</b></div><input type="range" min="0" max="3" value="${o.prev}" data-in="prev">
  <div class="lbl"><span>Fogli dopo (blu)</span><b id="ov2">${o.next}</b></div><input type="range" min="0" max="3" value="${o.next}" data-in="next">
  <div class="lbl"><span>Intensità</span><b id="ov3">${Math.round(o.op*100)}%</b></div><input type="range" min="0.1" max="0.8" step="0.05" value="${o.op}" data-in="op">`,el=>{const k=el.dataset.in;S.onion[k]=+el.value;$('#ov1').textContent=S.onion.prev;$('#ov2').textContent=S.onion.next;$('#ov3').textContent=Math.round(S.onion.op*100)+'%';LS.set('state',S);scheduleRender()})}
 function sheetLayers(){const ls=[...P.layers].reverse();openSheet(`<h2>Livelli</h2><div class="list">${ls.map(l=>`<div class="item ${l.id===curLayer?'on':''}">
  <button class="ib" data-a="lvis" data-v="${l.id}" aria-label="Visibile">${ico(l.vis?'eye':'eyeoff')}</button>
- <button class="nm" style="border:0;background:none;text-align:left;padding:0" data-a="lsel" data-v="${l.id}">${esc(l.name)}<small>${l.fixed?'Fisso: uguale su tutti i fogli':'Cambia a ogni foglio'} · ${Math.round(l.op*100)}%</small></button>
+ <button class="nm" style="border:0;background:none;text-align:left;padding:0" data-a="lsel" data-v="${l.id}">${esc(l.name)}<small>${l.guide?'Guida: non va nel video · ':''}${l.fixed?'Fisso: uguale su tutti i fogli':'Cambia a ogni foglio'} · ${Math.round(l.op*100)}%</small></button>
  <button class="ib" data-a="lup" data-v="${l.id}" aria-label="Su">${ico('up')}</button><button class="ib" data-a="ldown" data-v="${l.id}" aria-label="Giù">${ico('down')}</button></div>`).join('')}</div>
  <h3>Livello attivo: ${esc(curL().name)}</h3><div class="lbl"><span>Opacità</span><b id="lopv">${Math.round(curL().op*100)}%</b></div><input type="range" min="0" max="1" step="0.05" value="${curL().op}" data-in="lop">
- <div class="row" style="margin-top:8px"><button class="chip ${curL().fixed?'on':''}" data-a="lfix">Fisso su tutti i fogli</button><button class="chip" data-a="lren">Rinomina</button><button class="chip" data-a="ldel">Elimina</button></div>
+ <div class="row" style="margin-top:8px"><button class="chip ${curL().fixed?'on':''}" data-a="lfix">Fisso su tutti i fogli</button><button class="chip ${curL().guide?'on':''}" data-a="lguide">Guida (non esportata)</button><button class="chip" data-a="lren">Rinomina</button><button class="chip" data-a="ldel">Elimina</button></div>
  <div class="row" style="margin-top:14px"><button class="btn" data-a="ladd">${ico('plus')} Nuovo livello</button></div>`,el=>{if(el.dataset.in==='lop'){curL().op=+el.value;$('#lopv').textContent=Math.round(curL().op*100)+'%';layersV=bump();changed()}})}
 function sheetColor(){const pal=['#1d1d1f','#5b5b60','#a3a3a8','#ffffff','#e8453c','#ff8a3d','#f5b82e','#ffe066','#2e9e5b','#7bd389','#2f6fe4','#6fb7ff','#8e44ad','#d980fa','#8a5a33','#f2c9a0'];
  openSheet(`<h2>Colore</h2><div class="pal">${pal.map(c=>`<button data-a="pc" data-v="${c}" style="background:${c}" class="${c===S.color?'on':''}" aria-label="${c}"></button>`).join('')}</div>
@@ -723,7 +774,9 @@ function setupPicker(){const sv=$('#sv'),hu=$('#hue');let[h,s,v]=rgb2hsv(...hex2
 function sheetSize(){const t=['pencil','pen','marker','erase'].includes(S.tool)?S.tool:S.brush;const nm={pencil:'Matita',pen:'Penna',marker:'Pennarello',erase:'Gomma'}[t];
  openSheet(`<h2>Dimensione · ${nm}</h2><canvas id="szp" width="560" height="120" style="width:100%;height:96px;border-radius:14px;background:#fbfaf6;display:block"></canvas>
  <div class="lbl"><span>Spessore</span><b id="szv">${S.size[t]} px</b></div><input type="range" min="1" max="${t==='erase'||t==='marker'?160:80}" value="${S.size[t]}" data-in="sz">
- <div class="row" style="margin-top:8px">${[2,5,9,16,30,60].map(v=>`<button class="chip" data-a="szp" data-v="${v}">${v}</button>`).join('')}</div>`,el=>{if(el.dataset.in==='sz'){S.size[t]=+el.value;upd()}});
+ <div class="row" style="margin-top:8px">${[2,5,9,16,30,60].map(v=>`<button class="chip" data-a="szp" data-v="${v}">${v}</button>`).join('')}</div>
+ <h3>Aiuti al disegno</h3><div class="lbl"><span>Mano ferma (linee più morbide)</span><b id="stv">${Math.round(S.steady*100)}%</b></div><input type="range" min="0" max="1" step="0.05" value="${S.steady}" data-in="steady">
+ <div class="row" style="margin-top:8px"><button class="chip ${S.mirror?'on':''}" data-a="mirrorT">Simmetria a specchio</button></div>`,el=>{if(el.dataset.in==='sz'){S.size[t]=+el.value;upd()}if(el.dataset.in==='steady'){S.steady=+el.value;$('#stv').textContent=Math.round(S.steady*100)+'%';LS.set('state',S)}});
  const upd=()=>{$('#szv').textContent=S.size[t]+' px';LS.set('state',S);updTools();const c=$('#szp'),g=c.getContext('2d');g.clearRect(0,0,560,120);const pts=[];for(let i=0;i<=60;i++){const x=40+i*8;pts.push(x,60+Math.sin(i/60*Math.PI*2)*26,.4+.6*Math.sin(i/60*Math.PI))}
   const sc=Math.min(1,view.s*2.2);g.save();g.translate(280*(1-sc),60*(1-sc));g.scale(sc,sc);drawItem(g,{t:'s',tool:t==='erase'?'pen':t,c:t==='erase'?'#c9c3b6':S.color,w:S.size[t],o:t==='erase'?1:S.op,p:pts,k:1},null);g.restore()};
  sizeUpd=v=>{S.size[t]=v;$('[data-in=sz]').value=v;upd()};upd()}
@@ -741,7 +794,7 @@ function openFrameMenu(i){const f=P.frames[i];openSheet(`<h2>Foglio ${i+1}</h2>
  <div class="row">${Object.keys(EASE).map((k,j)=>`<button class="chip ${j===1?'on':''}" data-a="ease" data-v="${k}">${k[0].toUpperCase()+k.slice(1)}</button>`).join('')}</div>
  <div class="row" style="margin-top:10px"><button class="btn" data-a="doIb">Crea intercalazioni</button></div><p style="color:var(--mute);font-size:13px">Abbina ogni tratto del foglio ${i+1} al tratto più simile del foglio ${i+2} e disegna i passaggi. Funziona meglio se disegni le due chiavi con tratti simili.</p>`:'<p style="color:var(--mute)">Aggiungi un foglio dopo per usare le intercalazioni.</p>'}
  <div class="row" style="margin-top:14px"><button class="btn ghost" data-a="fDel">${ico('trash')} Elimina foglio</button></div>`,el=>{if(el.dataset.in==='ibn')$('#ibn').textContent=el.value});openFrameMenu.i=i;openFrameMenu.ease='morbido'}
-function sheetHelp(){openSheet(`<h2>Gesti e trucchi</h2><div class="kbd">
+function sheetHelp(){openSheet(`<h2>Aiuto</h2><div class="row" style="margin-bottom:14px"><button class="btn" data-a="tutorial">Tutorial di un minuto</button><button class="btn ghost" data-a="school">Scuola di animazione</button></div><p class="mut">Tieni premuto qualsiasi pulsante per sapere cosa fa.</p><div class="kbd">
  <b>Un dito</b><span>Disegna (col pennino il dito sposta il foglio)</span><b>Due dita</b><span>Sposta, ingrandisci e ruota il foglio</span>
  <b>Tap con 2 dita</b><span>Annulla</span><b>Tap con 3 dita</b><span>Ripeti</span>
  <b>Tieni premuto</b><span>Ruota dei colori recenti, al centro il contagocce</span>
@@ -766,7 +819,7 @@ const A={
  cam:()=>{camMode=!camMode;endSel(true);$('#cambar').classList.toggle('show',camMode);if(camMode)toast('Sposta e pizzica il riquadro per inquadrare questo foglio',2200);scheduleRender(true)},
  camReset:()=>{commit();P.frames[cur].cam=defCam();P.frames[cur].v=bump();changed()},
  camDel:()=>{if(!P.frames[cur].cam)return toast('Questo foglio non ha una chiave camera');commit();P.frames[cur].cam=null;P.frames[cur].v=bump();changed()},
- frameMenuCur:()=>openFrameMenu(cur),addFrame:()=>addFrameAfter(P.frames.length-1),
+ frameMenuCur:()=>openFrameMenu(cur),addFrame:()=>{goto(P.frames.length-1);addFrameAfter(P.frames.length-1,S.newCopy);emit('newframe')},
  askY:()=>{closeSheet();ask.res&&ask.res(true)},askN:()=>{closeSheet();ask.res&&ask.res(false)},
  paper:(el)=>{P.paper=el.dataset.v;repaper();thumbs.clear();changed();sheetMenu()},
  mode:el=>{P.mode=el.dataset.v;changed();sheetMenu()},boil:()=>{P.boil=!P.boil;changed();sheetMenu();toast(P.boil?'Prova il play: le linee vibrano come a mano':'Linee ferme')},
@@ -814,6 +867,12 @@ const A={
  flipStart:()=>{FL.pos=0;FL.vel=0},flipAuto:()=>{FL.auto=!FL.auto;$('#fl-auto').innerHTML=ico(FL.auto?'pause':'play');$('#fliphint').style.opacity=0},
  flipSound:()=>{S.flipSound=!S.flipSound;LS.set('state',S);$('#fl-snd').innerHTML=ico(S.flipSound?'sound':'mute')},
  flipRec:()=>{closeFlip();exportSheet.st.fmt='book';sheetExport()},
+ tutorial:()=>startTutorial(),school:()=>{hideWelcome();sheetSchool()},lesson:el=>lessonIntro(+el.dataset.v),lessonGo:el=>startLesson(+el.dataset.v),lessonPlay:()=>{closeSheet();play()},
+ coachNext:()=>coachNext(),coachSkip:()=>endCoach(false),welcome:()=>{closeSheet();showWelcome()},
+ wBlank:()=>{hideWelcome();save();openProject(newProject('Nuova animazione','1:1'))},wDemo:()=>{hideWelcome();if(!/^Esempio/.test(P.name)){save();openProject(demoProject())}setTimeout(()=>toast('Premi play o il libro per vederla muoversi',2600),300)},wProjects:()=>{hideWelcome();sheetProjects()},
+ labelsT:()=>{S.labels=!S.labels;LS.set('state',S);applyLabels();fit();sheetMenu()},newCopyT:()=>{S.newCopy=!S.newCopy;LS.set('state',S);sheetMenu()},
+ mirrorT:el=>{S.mirror=!S.mirror;LS.set('state',S);el.classList.toggle('on',S.mirror);scheduleRender();toast(S.mirror?'Simmetria attiva: quello che disegni si specchia':'Simmetria spenta')},
+ lguide:()=>{commit();curL().guide=!curL().guide;if(curL().guide&&curL().op>.6)curL().op=.5;layersV=bump();changed();sheetLayers();toast(curL().guide?'Livello guida: lo vedi mentre disegni, ma non finisce in play ed export':'Livello normale')},
 };
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const f=A[b.dataset.a];if(f){e.preventDefault();f(b)}});
 function pasteClip(){if(!clip)return toast('Niente da incollare: copia con il lazo');const items=clip.map(clone);commit();const f=P.frames[cur],L=curL();setCell(f,L,[...cellItems(f,L),...items]);changed();setTool('lasso');setSel(items)}
@@ -911,7 +970,7 @@ function exSvg(st){const seq=seqTicks(),N=seq.length,D=(N/P.fps).toFixed(3),W=P.
  const layerSvg=items=>{let acc='';for(const it of items){if(it.t==='i'){acc+=`<image href="${it.src}" x="${r1(it.x)}" y="${r1(it.y)}" width="${r1(it.w)}" height="${r1(it.h)}"/>`;continue}
   if(it.tool==='erase'){const id='m'+(mid++);defs+=`<mask id="${id}" maskUnits="userSpaceOnUse" x="${-W}" y="${-H}" width="${W*3}" height="${H*3}"><rect x="${-W}" y="${-H}" width="${W*3}" height="${H*3}" fill="#fff"/><path d="${pathOf(it)}" fill="#000"/></mask>`;acc=`<g mask="url(#${id})">${acc}</g>`;continue}
   const op=it.tool==='marker'?it.o*.6:it.tool==='pencil'?it.o*.9:it.o;acc+=`<path d="${pathOf(it)}" fill="${it.c}"${op<1?` fill-opacity="${r1(op*100)/100}"`:''}${it.tool==='marker'?' style="mix-blend-mode:multiply"':''}/>`}return acc};
- const used=[...new Set(seq)];for(const fi of used){const f=P.frames[fi],cam=getCam(fi);let g='';for(const L of P.layers){if(!L.vis)continue;const it=cellItems(f,L);if(!it.length)continue;g+=`<g${L.op<1?` opacity="${L.op}"`:''}>${layerSvg(it)}</g>`}
+ const used=[...new Set(seq)];for(const fi of used){const f=P.frames[fi],cam=getCam(fi);let g='';for(const L of P.layers){if(!L.vis||L.guide)continue;const it=cellItems(f,L);if(!it.length)continue;g+=`<g${L.op<1?` opacity="${L.op}"`:''}>${layerSvg(it)}</g>`}
   const tr=cam?` transform="translate(${W/2} ${H/2}) scale(${r1(cam.z*1000)/1000}) rotate(${r1(-cam.r*180/Math.PI)}) translate(${r1(-cam.cx)} ${r1(-cam.cy)})"`:'';
   const stops=new Map();stops.set(0,'hidden');let prev=-2;seq.forEach((x,t)=>{if(x===fi&&prev!==t-1)stops.set(t,'visible');if(x===fi)prev=t;else if(prev===t-1&&seq[t-1]===fi)stops.set(t,'hidden')});if(seq[N-1]===fi)stops.set(N,'hidden');
   const kf=[...stops.entries()].sort((a,b)=>a[0]-b[0]).map(([t,v])=>`${r1(t/N*100)}%{visibility:${v}}`).join('');css+=`@keyframes f${fi}{${kf}}.f${fi}{visibility:hidden;animation:f${fi} ${D}s step-end infinite}`;
@@ -922,7 +981,7 @@ function exLottie(st){const seq=seqTicks(),W=P.w,H=P.h,pb=PAPERS[P.paper],bgc=pb
  const ks=(p=[0,0,0],a=[0,0,0],s=[100,100,100],r=0)=>({o:st0(100),r:st0(r),p:st0(p),a:st0(a),s:st0(s)});
  const runs=[];seq.forEach((fi,t)=>{const l=runs[runs.length-1];if(l&&l.i===fi)l.n++;else runs.push({i:fi,t,n:1})});
  for(const run of runs){const f=P.frames[run.i],cam=getCam(run.i);const M=cam?(()=>{const c=Math.cos(-cam.r)*cam.z,s=Math.sin(-cam.r)*cam.z;return(x,y)=>{const dx=x-cam.cx,dy=y-cam.cy;return[W/2+dx*c-dy*s,H/2+dx*s+dy*c]}})():(x,y)=>[x,y];
-  for(const L of[...P.layers].reverse()){if(!L.vis)continue;const items=cellItems(f,L);const shapes=[];
+  for(const L of[...P.layers].reverse()){if(!L.vis||L.guide)continue;const items=cellItems(f,L);const shapes=[];
    for(const it of[...items].reverse()){if(it.t!=='s')continue;const o=outline(it).map(q=>M(q[0],q[1]).map(r1));if(o.length<3)continue;const z=o.map(()=>[0,0]);
     const c=it.tool==='erase'?bgc:it.c,op=it.tool==='erase'?1:it.tool==='marker'?it.o*.6:it.o;
     shapes.push({ty:'gr',nm:'tratto',it:[{ty:'sh',ks:st0({c:true,v:o,i:z,o:z})},{ty:'fl',c:st0(col(c)),o:st0(Math.round(op*100)),r:1},{ty:'tr',p:st0([0,0]),a:st0([0,0]),s:st0([100,100]),r:st0(0),o:st0(100),sk:st0(0),sa:st0(0)}]})}
@@ -946,12 +1005,143 @@ function demoProject(){const p=newProject('Esempio: palla che rimbalza','1:1');p
   p.frames.push(f)}
  return p}
 
+
+/* ================= aiuto per chi inizia ================= */
+const DESC={pencil:['Matita','tratto con grana, morbido. Perfetta per gli schizzi.'],pen:['Penna','linea pulita che si assottiglia alle punte. Per le linee definitive.'],marker:['Pennarello','semitrasparente: per colorare e fare ombre.'],erase:['Gomma','cancella solo sul livello attivo.'],fill:['Secchiello','tocca dentro una forma chiusa per riempirla di colore.'],lasso:['Lazo','circonda un disegno per spostarlo, ruotarlo, ingrandirlo o copiarlo sul foglio dopo.'],shape:['Forme','linea, rettangolo, ellisse. Toccalo di nuovo per cambiare forma.'],
+ color:['Colore','scegli il colore. Scorciatoia: tieni premuto sul foglio per i colori recenti.'],size:['Misura','spessore del tratto, mano ferma e simmetria.'],undo:['Annulla','torna indietro. Scorciatoia: tocca il foglio con due dita.'],redo:['Ripeti','rifai quello che hai annullato. Scorciatoia: tocca con tre dita.'],fit:['Centra','rimette il foglio dritto e al centro.'],help:['Aiuto','tutorial, scuola e tutti i gesti.'],
+ onion:['Carta velina','mostra in trasparenza il foglio prima (rosso) e dopo (blu). Doppio tocco per le opzioni.'],layers:['Livelli','fogli trasparenti sovrapposti: sfondo, personaggio, guide.'],cam:['Camera','inquadra, zooma e ruota: tra due fogli la camera si muove da sola.'],flip:['Sfoglia','guarda l’animazione come un blocchetto di carta vero.'],play:['Riproduci','guarda l’animazione. Tocca il foglio per fermarla.'],export:['Esporta','video, GIF e altri formati da salvare o condividere.'],menu:['Menu','progetti, scuola, carta, velocità, audio e ricalco.']};
+function emit(ev){coachEvent(ev)}
+const SHORT={pencil:'Matita',pen:'Penna',marker:'Pennarello',erase:'Gomma',fill:'Secchio',lasso:'Lazo',shape:'Forme',color:'Colore',size:'Misura',undo:'Annulla',redo:'Ripeti',fit:'Centra',help:'Aiuto'};
+$$('.rail .ib').forEach(b=>{const k=b.dataset.tool||b.dataset.a;if(SHORT[k])b.insertAdjacentHTML('beforeend',`<small class="lb">${SHORT[k]}</small>`)});
+function applyLabels(){document.body.classList.toggle('labels',!!S.labels)}
+applyLabels();
+/* spiegazione con pressione lunga */
+const tipEl=$('#tip');let tipT=null,tipShown=false,tipH=null;
+function showTip(b,d){tipEl.innerHTML=`<b>${esc(d[0])}</b>${esc(d[1].charAt(0).toUpperCase()+d[1].slice(1))}`;tipEl.style.display='block';const r=b.getBoundingClientRect(),tw=tipEl.offsetWidth,th=tipEl.offsetHeight;let x,y;
+ if(r.left<innerWidth*.25){x=r.right+10;y=r.top+r.height/2-th/2}else if(r.right>innerWidth*.75&&r.top>90){x=r.left-tw-10;y=r.top+r.height/2-th/2}else{x=r.left+r.width/2-tw/2;y=r.bottom+10}
+ tipEl.style.left=clamp(x,8,innerWidth-tw-8)+'px';tipEl.style.top=clamp(y,8,innerHeight-th-8)+'px';clearTimeout(tipH);tipH=setTimeout(()=>tipEl.style.display='none',3200)}
+document.addEventListener('pointerdown',e=>{tipEl.style.display='none';const b=e.target.closest('.ib');if(!b||b.closest('#sheet')||b.closest('#coach')||b.closest('#flip'))return;const d=DESC[b.dataset.tool||b.dataset.a];if(!d)return;clearTimeout(tipT);tipShown=false;tipT=setTimeout(()=>{tipShown=true;showTip(b,d);vib(8)},460)},true);
+const tipEnd=()=>clearTimeout(tipT);document.addEventListener('pointerup',tipEnd,true);document.addEventListener('pointercancel',tipEnd,true);
+document.addEventListener('click',e=>{if(tipShown){tipShown=false;e.stopPropagation();e.preventDefault()}},true);
+/* suggerimento sul foglio vuoto */
+const hint=$('#hint');
+function updHint(){const f=P.frames[cur];if(!f||!hint)return;const draw0=l=>!l.fixed&&!l.guide;const empty=!P.layers.some(l=>draw0(l)&&l.vis&&(f.cells[l.id]||[]).length);
+ const show=empty&&!playing&&!camMode&&!(typeof FL!=='undefined'&&FL.open)&&view.s>.08;hint.style.display=show?'block':'none';if(!show)return;
+ const prevHas=cur>0&&P.layers.some(l=>draw0(l)&&(P.frames[cur-1].cells[l.id]||[]).length),hasGuide=P.layers.some(l=>l.guide&&l.vis&&(f.cells[l.id]||[]).length);
+ hint.innerHTML=hasGuide?'<b>Ricalca la guida blu</b><span>poi tocca l’angolo piegato per il foglio dopo</span>':prevHas&&S.onion.on?'<b>Ridisegna spostato di poco</b><span>il rosso è il foglio prima: usalo come traccia</span>':'<b>Disegna qui col dito</b><span>poi tocca l’angolo piegato in basso per voltare pagina</span>';
+ const c=toScreen(P.w/2,P.h*.13);hint.style.left=c.x+'px';hint.style.top=c.y+'px'}
+
+/* ================= guida passo passo ================= */
+const TUT={on:false,i:0,steps:[],onDone:null};
+const coachEl=$('#coach'),hole=coachEl.querySelector('.hole'),bub=coachEl.querySelector('.bub');
+function startCoach(steps,onDone){TUT.on=true;TUT.i=0;TUT.steps=steps;TUT.onDone=onDone||null;coachEl.classList.add('show');showStep()}
+function showStep(){const s=TUT.steps[TUT.i];if(!s)return endCoach(true);bub.querySelector('.ct').textContent=s.t||'';bub.querySelector('.cx').textContent=s.x;
+ const w=!!s.wait;$('#cNext').style.display=w?'none':'';$('#cNext').textContent=TUT.i===TUT.steps.length-1?'Fine':'Avanti';$('#cWait').style.display=w?'':'none';
+ bub.querySelector('.dots').innerHTML=TUT.steps.map((_,k)=>`<i class="${k===TUT.i?'on':''}"></i>`).join('');if(s.enter)s.enter();coachPlace();coachCheck()}
+function coachPlace(){if(!TUT.on)return;const s=TUT.steps[TUT.i];if(!s)return;let r=null;
+ if(s.el){const e=s.el==='stage'?stage:$(s.el);if(e){const b=e.getBoundingClientRect();if(b.width>0&&b.height>0)r=b}}
+ hole.style.display=s.nodim?'none':'';const pad=8,H=innerHeight;
+ if(r){const x=Math.max(-pad,r.left-pad),y=Math.max(-pad,r.top-pad);hole.style.left=x+'px';hole.style.top=y+'px';hole.style.width=(Math.min(innerWidth+pad,r.right+pad)-x)+'px';hole.style.height=(Math.min(H+pad,r.bottom+pad)-y)+'px'}
+ else{hole.style.left='50%';hole.style.top='40%';hole.style.width='0px';hole.style.height='0px'}
+ bub.style.top='auto';bub.style.bottom='auto';
+ if(!r||s.pos==='top')bub.style.top=r||s.nodim?'calc(var(--st) + 66px)':'32%';
+ else if(r.top+r.height/2>H/2)bub.style.bottom=Math.max(8,H-r.top+pad+12)+'px';else bub.style.top=Math.min(H-200,r.bottom+pad+12)+'px'}
+function coachEvent(ev){if(!TUT.on)return;const s=TUT.steps[TUT.i];if(s&&s.wait===ev){const i=TUT.i;setTimeout(()=>{if(TUT.on&&TUT.i===i)coachNext()},s.delay||550)}}
+function coachCheck(){if(!TUT.on)return;const s=TUT.steps[TUT.i];if(s&&typeof s.wait==='function'&&s.wait()){const i=TUT.i;setTimeout(()=>{if(TUT.on&&TUT.i===i)coachNext()},600)}}
+function coachNext(){TUT.i++;vib(6);showStep()}
+function endCoach(done){TUT.on=false;coachEl.classList.remove('show');if(done&&TUT.onDone)TUT.onDone()}
+const drawnFrames=()=>P.frames.filter(f=>P.layers.some(l=>!l.fixed&&!l.guide&&(f.cells[l.id]||[]).length)).length;
+const TUTORIAL=[
+ {t:'Ciao! Facciamo il tuo primo cartone',x:'Un cartone animato è fatto di tanti disegni, uno per foglio. Se li sfogli veloce, si muovono. In un minuto ne fai uno tu.',el:null},
+ {t:'1 · Disegna',x:'Disegna una palla o una faccina sul foglio, col dito. Non serve essere bravi.',el:'stage',pos:'top',wait:'stroke'},
+ {t:'2 · Volta pagina',x:'Ottimo! Ora tocca l’angolo piegato in basso a destra: si apre un foglio nuovo.',el:'#ear',wait:'newframe'},
+ {t:'3 · Il trucco',x:'Vedi il disegno rosso chiaro? È il foglio di prima in trasparenza. Ridisegnalo uguale ma un po’ più in là.',el:'stage',pos:'top',wait:'stroke'},
+ {t:'4 · Ancora due',x:'Perfetto. Ripeti: tocca l’angolo e ridisegna spostando sempre un po’, finché hai 4 fogli disegnati.',el:'stage',pos:'top',wait:()=>drawnFrames()>=4},
+ {t:'5 · La magia',x:'Premi play e guarda il tuo disegno muoversi.',el:'#b-play',wait:'play'},
+ {t:'Si muove!',x:'Questo è animare. Tocca il foglio per fermare.',el:null,nodim:true,wait:'stop'},
+ {t:'6 · Come un blocchetto vero',x:'Tocca il libro in alto per sfogliare i tuoi fogli con il dito.',el:'[data-a=flip]',wait:'flip'},
+ {t:'Sfoglia!',x:'Trascina il foglio verso sinistra, veloce o piano. Poi chiudi con la X in alto.',el:null,nodim:true,pos:'top',wait:'flipclose'},
+ {t:'I tuoi fogli',x:'Qui sotto ci sono tutti i fogli. Toccane uno per andarci. Toccalo di nuovo per farlo durare di più, duplicarlo o creare in automatico i disegni intermedi.',el:'#film'},
+ {t:'Gli strumenti',x:'Matita, penna, pennarello, gomma, secchiello, lazo e forme. Se non sai cosa fa un pulsante, tienilo premuto.',el:'#railL'},
+ {t:'Scorciatoie',x:'Tocca il foglio con due dita per annullare, con tre per ripetere. Con due dita sposti e ingrandisci il foglio. Tieni premuto sul foglio per i colori.',el:'stage',pos:'top'},
+ {t:'Condividi',x:'Quando ti piace, esporta un video o una GIF da mandare a chi vuoi.',el:'[data-a=export]'},
+ {t:'Diventa bravo davvero',x:'Nel menu trovi la Scuola di animazione: lezioni da ricalcare che insegnano i segreti dei professionisti.',el:'[data-a=menu]'}];
+function startTutorial(){closeSheet();hideWelcome();if(P.frames.length>1||drawnFrames())save();openProject(newProject('Il mio primo cartone','1:1'));S.onion.on=true;S.onion.prev=Math.max(1,S.onion.prev);S.seen.pen=1;setTool('pen');if(!S.labels){S.labels=true;applyLabels();fit()}LS.set('state',S);
+ setTimeout(()=>startCoach(TUTORIAL,()=>{LS.set('tutDone',1);openSheet(`<h2>Sei un animatore!</h2><p>Hai fatto il tuo primo cartone. Il prossimo passo: la Scuola di animazione, sei lezioni brevi che ti insegnano peso, ritmo e camminata.</p><div class="row"><button class="btn" data-a="school">Apri la Scuola</button><button class="btn ghost" data-a="askN">Continuo da solo</button></div>`)}),250)}
+
+/* ================= schermata iniziale ================= */
+const WL={on:false,raf:0,pages:[],pos:0,lt:0,R:null};const wcv=$('#wcv');
+function welcomeSize(){const d=Math.min(devicePixelRatio||1,2.5),r=wcv.getBoundingClientRect();wcv.width=Math.max(10,r.width*d);wcv.height=Math.max(10,r.height*d);const s=Math.min(r.width*.7,r.height*.86);WL.R={x:(r.width-s)/2+s*.04,y:(r.height-s)/2,w:s,h:s,d};
+ const saved=P;P=demoProject();WL.pages=P.frames.map((f,i)=>{const c=mkCanvas(Math.round(s*d),Math.round(s*d));const g=c.getContext('2d');renderOut(g,i,{paper:false,bg:'#fbfaf6'});return c});P=saved}
+function welcomeLoop(now){if(!WL.on)return;const dt=Math.min(60,now-(WL.lt||now));WL.lt=now;WL.pos+=dt*9/1000;const N=WL.pages.length;if(WL.pos>=N-1)WL.pos=0;
+ const g=wcv.getContext('2d'),R=WL.R;g.setTransform(R.d,0,0,R.d,0,0);g.clearRect(0,0,wcv.width,wcv.height);const ip=Math.floor(WL.pos),t=EASE.morbido(clamp((WL.pos-ip-.2)/.6,0,1));drawBook(g,R,ip+t,N,k=>WL.pages[k]);WL.raf=requestAnimationFrame(welcomeLoop)}
+function showWelcome(){$('#welcome').classList.add('show');WL.on=true;requestAnimationFrame(()=>{welcomeSize();WL.lt=0;WL.raf=requestAnimationFrame(welcomeLoop)})}
+function hideWelcome(){if(!WL.on)return;WL.on=false;cancelAnimationFrame(WL.raf);$('#welcome').classList.remove('show');WL.pages=[]}
+
+/* ================= scuola di animazione ================= */
+let lpvT=0;
+const gS=(p,c='#3d8bff',w=7)=>({t:'s',tool:'pen',c,w,o:1,p,notap:true,k:Math.random()*999});
+const inkS=(p,c='#1d1d1f',w=10)=>({t:'s',tool:'pen',c,w,o:1,p,notap:true,k:Math.random()*999});
+const ellP=(cx,cy,rx,ry,n=48,a0=0,a1=Math.PI*2)=>{const p=[];for(let i=0;i<=n;i++){const a=a0+(a1-a0)*i/n;p.push(cx+Math.cos(a)*rx,cy+Math.sin(a)*ry,.8)}return p};
+const lineP=(x0,y0,x1,y1)=>{const p=[],n=Math.max(2,Math.ceil(Math.hypot(x1-x0,y1-y0)/8));for(let i=0;i<=n;i++)p.push(lerp(x0,x1,i/n),lerp(y0,y1,i/n),.8);return p};
+const polyP=pts=>{const p=[];for(let i=0;i<pts.length-1;i++){const s=lineP(pts[i][0],pts[i][1],pts[i+1][0],pts[i+1][1]);if(i)s.splice(0,3);p.push(...s)}return p};
+const LESSONS=[
+ {id:'ball',t:'La palla che rimbalza',p:'Spaziatura e schiacciamento',fps:12,
+  x:'Quando la palla sale rallenta, in cima quasi si ferma, e scendendo accelera. Per questo i disegni in alto sono vicini tra loro e quelli in basso sono lontani: si chiama spaziatura. Quando tocca terra si schiaccia, mentre cade veloce si allunga un po’.',
+  pro:'Il volume non cambia mai: se la palla si schiaccia in altezza, si allarga in larghezza.',tip:'Premi play: senti che la palla ha un peso?',
+  bg:()=>[inkS(lineP(80,1010,1120,1010),'#1d1d1f',8)],
+  frames:()=>{const N=12,R=110,out=[],pos=[];for(let i=0;i<N;i++){const t=i/N,ph=Math.abs(Math.cos(t*Math.PI)),x=220+t*760,sq=ph<.12?1-(.12-ph)*2.6:ph>.8?1:1+(.8-ph)*.12,rx=R/Math.sqrt(sq),ry=R*sq,cy=1006-ry-ph*560;pos.push([x,cy,rx,ry])}
+   pos.forEach(([x,cy,rx,ry])=>{const g=[gS(ellP(x,cy,rx,ry))];pos.forEach(q=>g.push(gS(ellP(q[0],q[1],5,5,10),'#9cc3ff',4)));out.push({g})});return out}},
+ {id:'pend',t:'Il pendolo',p:'Partenza lenta, arrivo lento',fps:12,mode:'ping',
+  x:'Niente in natura parte o si ferma di colpo. Il pendolo rallenta verso le estremità e corre nel mezzo: è la partenza lenta e l’arrivo lento (ease in, ease out). Guarda le posizioni: fitte ai lati, larghe al centro.',
+  pro:'Le intercalazioni automatiche con la curva «Morbido» fanno proprio questo: disegni solo le due estremità.',tip:'Il pendolo va avanti e indietro da solo: la riproduzione è in modalità avanti e indietro.',
+  bg:()=>[inkS(lineP(380,140,820,140),'#1d1d1f',8),inkS(ellP(600,150,12,12,16),'#1d1d1f',8)],
+  frames:()=>{const N=10,out=[];for(let i=0;i<N;i++){const a=.78*Math.cos(Math.PI*i/(N-1)),L=700,bx=600+Math.sin(a)*L,by=150+Math.cos(a)*L;out.push({g:[gS(lineP(600,150,600+Math.sin(a)*(L-70),150+Math.cos(a)*(L-70))),gS(ellP(bx,by,70,70))]})}return out}},
+ {id:'blink',t:'Sbattere gli occhi',p:'Il tempo e le pause',fps:12,
+  x:'Il tempo conta quanto il disegno. Gli occhi restano aperti a lungo e si chiudono in un lampo: bastano pochi fogli. Qui alcuni fogli durano di più: guarda i numeri ×6 e ×4 nella pellicola.',
+  pro:'Tieni fermo un disegno per più fotogrammi dal menu del foglio, alla voce Durata. Le pause danno vita a un personaggio.',tip:'Premi play: un battito di ciglia vero dura pochissimo.',
+  bg:()=>[inkS(ellP(600,620,330,350,64)),inkS(ellP(600,760,110,50,24,.15*Math.PI,.85*Math.PI)),inkS(polyP([[600,600],[575,690],[612,694]]),'#1d1d1f',8)],
+  frames:()=>{const eye=(x,st)=>{if(st==='open')return[gS(ellP(x,520,52,62,36)),gS(ellP(x+6,530,17,19,18))];if(st==='half')return[gS(ellP(x,535,52,32,36)),gS(lineP(x-56,520,x+56,520))];return[gS(ellP(x,530,54,14,30,0,Math.PI))]};
+   return[['open',6],['half',1],['closed',2],['half',1],['open',4]].map(([st,h])=>({g:[...eye(480,st),...eye(720,st)],hold:h}))}},
+ {id:'flag',t:'La bandiera al vento',p:'Sovrapposizione dell’azione',fps:12,
+  x:'L’onda parte dall’asta e viaggia verso la punta: ogni parte della bandiera si muove un attimo dopo quella prima. È la sovrapposizione dell’azione, il segreto di capelli, code e vestiti.',
+  pro:'Più ti allontani dal punto fermo, più il movimento è ampio.',tip:'Premi play: l’onda corre verso destra all’infinito.',
+  bg:()=>[inkS(lineP(300,190,300,1110),'#1d1d1f',14),inkS(ellP(300,175,22,22,20),'#1d1d1f',10)],
+  frames:()=>{const N=8,out=[];for(let i=0;i<N;i++){const ph=i/N*Math.PI*2,edge=(y0)=>{const pts=[];for(let k=0;k<=24;k++){const u=k/24,x=300+u*600;pts.push([x,y0+Math.sin(u*Math.PI*2*.9-ph)*70*u+u*40])}return pts};
+   const top=edge(220),bot=edge(580).reverse();out.push({g:[gS(polyP([...top,...bot,top[0]]))]})}return out}},
+ {id:'walk',t:'La camminata',p:'Il ciclo e le pose chiave',fps:12,
+  x:'La camminata è un ciclo: dopo 8 fogli si torna all’inizio e si ripete all’infinito. Le pose chiave sono il contatto (gambe aperte), la discesa, il passaggio e la salita. Le braccia vanno al contrario delle gambe.',
+  pro:'Nel contatto e subito dopo il corpo è più basso, nel passaggio più alto: quel su e giù dà il peso.',tip:'Premi play: il tuo omino cammina sul posto. Prova poi a vestirlo su un altro livello!',
+  bg:()=>[inkS(lineP(120,1030,1080,1030),'#1d1d1f',8)],
+  frames:()=>{const N=8,out=[];for(let i=0;i<N;i++){const ph=i/N*Math.PI*2,hipY=650-22*Math.cos(2*ph+Math.PI*.9)-10,hx=600,g=[];
+   const leg=psi=>{const a1=.48*Math.sin(psi),b=.95*Math.max(0,Math.cos(psi)),k=[hx+Math.sin(a1)*190,hipY+Math.cos(a1)*190],f=[k[0]+Math.sin(a1-b)*185,k[1]+Math.cos(a1-b)*185];return gS(polyP([[hx,hipY],k,f,[f[0]+45,f[1]]]))};
+   const arm=psi=>{const sh=[hx,hipY-250],a=-.5*Math.sin(psi),e=[sh[0]+Math.sin(a)*130,sh[1]+Math.cos(a)*130],h=[e[0]+Math.sin(a+.35)*120,e[1]+Math.cos(a+.35)*120];return gS(polyP([sh,e,h]))};
+   g.push(leg(ph),leg(ph+Math.PI),arm(ph+Math.PI),arm(ph),gS(lineP(hx,hipY,hx+8,hipY-270)),gS(ellP(hx+12,hipY-345,62,66,32)));out.push({g})}return out}},
+ {id:'jump',t:'Il salto',p:'Anticipazione',fps:12,
+  x:'Prima di saltare ci si abbassa: è l’anticipazione, che avvisa lo spettatore di quello che sta per succedere. Poi ci si allunga verso l’alto, si vola, e atterrando ci si schiaccia di nuovo.',
+  pro:'Più grande è l’azione, più grande deve essere l’anticipazione.',tip:'Premi play: senza l’abbassamento iniziale il salto sembrerebbe finto.',
+  bg:()=>[inkS(lineP(120,1020,1080,1020),'#1d1d1f',8)],
+  frames:()=>[[0,1,1,3],[0,1.15,.85,1],[0,1.32,.7,2],[-70,.8,1.3,1],[-280,.88,1.16,1],[-420,1,1,1],[-470,1,1,2],[-420,1,1,1],[-260,.92,1.1,1],[-50,.86,1.2,1],[0,1.36,.66,1],[0,1.12,.9,1],[0,1,1,3]].map(([y,sx,sy,h])=>{const rx=115*sx,ry=150*sy,cy=1016-ry+y;return{g:[gS(ellP(600,cy,rx,ry)),gS(ellP(560,cy-ry*.35,12,16,14)),gS(ellP(640,cy-ry*.35,12,16,14))],hold:h}})}];
+function buildLesson(l){const p=newProject('Lezione: '+l.t,'1:1');const BG=p.layers[0],L1=p.layers[1],G={id:uid(),name:'Guida',vis:true,op:.55,fixed:false,guide:true};p.layers=[BG,G,L1];p.fps=l.fps;p.mode=l.mode||'loop';p.lesson=l.id;p.paper='bianca';
+ p.fixed[BG.id]=l.bg?l.bg():[];p.frames=l.frames().map(fr=>{const f=mkFrame();f.cells[G.id]=fr.g;f.hold=fr.hold||1;return f});return p}
+function sheetSchool(){const done=LS.get('lessons',{}),n=LESSONS.filter(l=>done[l.id]).length;openSheet(`<h2>Scuola di animazione</h2><p class="mut">Sei lezioni con una guida blu da ricalcare: impari i principi usati dai professionisti. La guida non finisce mai nell’export. Completate: ${n}/${LESSONS.length}</p><div class="list">${LESSONS.map((l,i)=>`<button class="item lesson" data-a="lesson" data-v="${i}"><span class="num">${i+1}</span><span class="nm">${esc(l.t)}<small>${esc(l.p)}</small></span><span class="star ${done[l.id]?'on':''}">★</span></button>`).join('')}</div>`)}
+function lessonIntro(i){const l=LESSONS[i],lp=buildLesson(l);openSheet(`<h2>${i+1} · ${esc(l.t)}</h2><canvas id="lpv" width="600" height="600"></canvas><h3>Il principio: ${esc(l.p)}</h3><p>${esc(l.x)}</p><h3>Trucco da pro</h3><p>${esc(l.pro)}</p><div class="row"><button class="btn" data-a="lessonGo" data-v="${i}">Inizia la lezione</button><button class="btn ghost" data-a="school">Indietro</button></div>`);
+ const c=$('#lpv'),g=c.getContext('2d'),seq=[];lp.frames.forEach((f,k)=>{for(let h=0;h<f.hold;h++)seq.push(k)});if(lp.mode==='ping')for(let k=lp.frames.length-2;k>=1;k--)seq.push(k);let t=0;const G=lp.layers[1],BG=lp.layers[0];
+ const tick=()=>{const f=lp.frames[seq[t%seq.length]];g.setTransform(1,0,0,1,0,0);g.fillStyle='#fbfaf6';g.fillRect(0,0,600,600);g.setTransform(.5,0,0,.5,0,0);drawItems(g,lp.fixed[BG.id]||[]);drawItems(g,f.cells[G.id]||[]);t++};tick();lpvT=setInterval(tick,1000/l.fps)}
+function startLesson(i){const l=LESSONS[i];closeSheet();hideWelcome();save();openProject(buildLesson(l));curLayer=P.layers[2].id;S.onion.on=true;setTool('pen');scheduleRender(true);
+ setTimeout(()=>startCoach([{t:l.t,x:'Ricalca la guida blu con la penna. Non serve precisione: conta il movimento. La carta velina rossa ti mostra il foglio prima.',el:'stage',pos:'top'},
+  {t:'Foglio dopo',x:'Quando hai ricalcato, tocca l’angolo piegato: nel foglio dopo trovi già la posizione successiva.',el:'#ear'},
+  {t:'Tutti i fogli',x:`Questa lezione ha ${P.frames.length} fogli: li vedi qui sotto. Quando li hai ricalcati tutti, la lezione è completata.`,el:'#film'},
+  {t:'Ultimo consiglio',x:l.tip,el:null}]),300)}
+function lessonCheck(){if(!P.lesson||P.lessonDone)return;if(drawnFrames()<P.frames.length)return;P.lessonDone=true;const d=LS.get('lessons',{});d[P.lesson]=1;LS.set('lessons',d);vib(30);
+ setTimeout(()=>openSheet(`<h2>Lezione completata ★</h2><p>Hai ricalcato tutti i fogli. Premi play per vederla muoversi: la guida blu non compare nel play né nell’export.</p><div class="row"><button class="btn" data-a="lessonPlay">Guarda</button><button class="btn ghost" data-a="school">Prossima lezione</button></div>`),500)}
+
 /* ================= avvio ================= */
 updTools();
 (async()=>{let p=null;const last=LS.get('last',null);try{if(last)p=await DB.get('p',last)}catch(e){}
  if(!p){try{const ms=await DB.all('m');ms.sort((a,b)=>b.updated-a.updated);if(ms[0])p=await DB.get('p',ms[0].id)}catch(e){}}
  const first=!p;if(!p)p=demoProject();openProject(p);
- if(first)setTimeout(()=>toast('Esempio pronto: tocca il libro in alto per sfogliarlo, o premi play',3800),600)})();
+ if(first)showWelcome()})();
 }
 </script>
 </body>
