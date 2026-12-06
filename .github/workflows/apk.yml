@@ -139,9 +139,9 @@ jobs:
             cp "$(find android/app/build/outputs/bundle -name '*.aab' | head -1)" Sfoglia.aab
             echo "Firmato con la chiave AgonyApp"
           else
-            (cd android && ./gradlew assembleDebug --no-daemon)
-            cp android/app/build/outputs/apk/debug/app-debug.apk Sfoglia.apk
-            echo "ATTENZIONE: firma di prova (aggiungi KEYSTORE_B64 e KEYSTORE_PASS nei segreti)"
+            npx cap build android --keystorepath "$PWD/keys/sfoglia-update.jks" --keystorepass sfoglia-update --keystorealias sfoglia --keystorealiaspass sfoglia-update --androidreleasetype APK
+            cp "$(find android/app/build/outputs/apk -name '*release*.apk' | grep -v unsigned | head -1)" Sfoglia.apk
+            echo "Firmato con la chiave fissa del repository (aggiornamenti sopra la versione vecchia)"
           fi
           ls -la Sfoglia.*
 
