@@ -82,6 +82,12 @@ jobs:
       - name: Aggiungi Android
         run: npx cap add android
 
+      - name: Permesso del microfono (registrare la voce)
+        run: |
+          M=android/app/src/main/AndroidManifest.xml
+          sed -i 's#<uses-permission android:name="android.permission.INTERNET" />#<uses-permission android:name="android.permission.INTERNET" />\n    <uses-permission android:name="android.permission.RECORD_AUDIO" />\n    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />#' $M
+          grep -c RECORD_AUDIO $M
+
       - name: Icona e schermata di avvio
         run: npx capacitor-assets generate --android --iconBackgroundColor '#ff5a4e' --iconBackgroundColorDark '#ff5a4e' --splashBackgroundColor '#232327' --splashBackgroundColorDark '#232327'
 
