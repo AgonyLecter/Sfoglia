@@ -42,6 +42,20 @@ jobs:
               "@capacitor/share": "^8.0.0",
               "@capacitor/assets": "^3.0.5",
               "@fontsource/shantell-sans": "^5.0.0",
+              "@fontsource/bangers": "^5.0.0",
+              "@fontsource/luckiest-guy": "^5.0.0",
+              "@fontsource/permanent-marker": "^5.0.0",
+              "@fontsource/caveat": "^5.0.0",
+              "@fontsource/pacifico": "^5.0.0",
+              "@fontsource/lobster": "^5.0.0",
+              "@fontsource/bebas-neue": "^5.0.0",
+              "@fontsource/anton": "^5.0.0",
+              "@fontsource/fredoka": "^5.0.0",
+              "@fontsource/press-start-2p": "^5.0.0",
+              "@fontsource/creepster": "^5.0.0",
+              "@fontsource/monoton": "^5.0.0",
+              "@fontsource/special-elite": "^5.0.0",
+              "@fontsource/rubik-glitch": "^5.0.0",
               "@capacitor/screen-orientation": "^8.0.0",
               "esbuild": "^0.25.0",
               "fflate": "0.8.2",
@@ -75,6 +89,8 @@ jobs:
         run: |
           mkdir -p www/fonts
           for w in 400 600 800; do cp node_modules/@fontsource/shantell-sans/files/shantell-sans-latin-$w-normal.woff2 www/fonts/; done
+          for fw in bangers:400 luckiest-guy:400 permanent-marker:400 caveat:700 pacifico:400 lobster:400 bebas-neue:400 anton:400 fredoka:600 press-start-2p:400 creepster:400 monoton:400 special-elite:400 rubik-glitch:400; do k=${fw%%:*}; w=${fw##*:}; cp node_modules/@fontsource/$k/files/$k-latin-$w-normal.woff2 www/fonts/; done
+          ls www/fonts | wc -l
           printf '%s\n' "@font-face{font-family:'Shantell Sans';font-weight:400;font-display:swap;src:url(shantell-sans-latin-400-normal.woff2) format('woff2')}" "@font-face{font-family:'Shantell Sans';font-weight:600;font-display:swap;src:url(shantell-sans-latin-600-normal.woff2) format('woff2')}" "@font-face{font-family:'Shantell Sans';font-weight:800;font-display:swap;src:url(shantell-sans-latin-800-normal.woff2) format('woff2')}" > www/fonts/fonts.css
           node -e "const fs=require('fs');let h=fs.readFileSync('www/index.html','utf8');h=h.replace(/<link[^>]*fonts\.googleapis\.com\/css2[^>]*>/,'<link rel=\"stylesheet\" href=\"fonts/fonts.css\">');fs.writeFileSync('www/index.html',h)"
           grep -c 'fonts/fonts.css' www/index.html
