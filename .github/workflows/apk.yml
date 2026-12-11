@@ -42,6 +42,7 @@ jobs:
               "@capacitor/share": "^8.0.0",
               "@capacitor/assets": "^3.0.5",
               "@fontsource/shantell-sans": "^5.0.0",
+              "@mediapipe/tasks-vision": "0.10.21",
               "@fontsource/bangers": "^5.0.0",
               "@fontsource/luckiest-guy": "^5.0.0",
               "@fontsource/permanent-marker": "^5.0.0",
@@ -85,6 +86,15 @@ jobs:
             npx esbuild vendor-src/$n.js --bundle --format=esm --minify --outfile=www/vendor/$n.js
           done
 
+      - name: Riconoscimento del movimento dentro l'app (fotocamera)
+        run: |
+          mkdir -p www/vendor/mediapipe/wasm
+          cp node_modules/@mediapipe/tasks-vision/vision_bundle.mjs www/vendor/mediapipe/
+          cp node_modules/@mediapipe/tasks-vision/wasm/* www/vendor/mediapipe/wasm/
+          curl -fsSL -o www/vendor/mediapipe/pose_landmarker_lite.task https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task
+          curl -fsSL -o www/vendor/mediapipe/face_landmarker.task https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task
+          ls -la www/vendor/mediapipe www/vendor/mediapipe/wasm
+
       - name: Font dentro l'app
         run: |
           mkdir -p www/fonts
@@ -101,7 +111,7 @@ jobs:
       - name: Permesso del microfono (registrare la voce)
         run: |
           M=android/app/src/main/AndroidManifest.xml
-          sed -i 's#<uses-permission android:name="android.permission.INTERNET" />#<uses-permission android:name="android.permission.INTERNET" />\n    <uses-permission android:name="android.permission.RECORD_AUDIO" />\n    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />#' $M
+          sed -i 's#<uses-permission android:name="android.permission.INTERNET" />#<uses-permission android:name="android.permission.INTERNET" />\n    <uses-permission android:name="android.permission.RECORD_AUDIO" />\n    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />\n    <uses-permission android:name="android.permission.CAMERA" />\n    <uses-feature android:name="android.hardware.camera" android:required="false" />#' $M
           grep -c RECORD_AUDIO $M
 
       - name: Icona e schermata di avvio
